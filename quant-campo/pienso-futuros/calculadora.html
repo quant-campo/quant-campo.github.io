@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Nothing may be loaded from anywhere, and nothing typed may be sent: the
+     style and the scripts are inline, and the empty icon keeps the browser
+     from asking the server for one. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Calculadora de cobertura del pienso</title>
+<style>
+/* The style of the calculator page: black on white, Arial and thin rules, as
+   the figures and the tables of the note, with no font or image from outside. */
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  color: #000;
+  background: #fff;
+  font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 2rem;
+}
+
+h1 {
+  font-size: 1.6rem;
+  line-height: 1.2;
+  margin: 0.5rem 0;
+}
+
+h2 {
+  font-size: 1.2rem;
+  margin: 0 0 0.75rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+  margin: 0 0 0.3rem;
+}
+
+p {
+  margin: 0 0 0.6rem;
+}
+
+a {
+  color: #00c;
+}
+
+.subtitulo {
+  max-width: 48rem;
+}
+
+main {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 56rem) {
+  main {
+    grid-template-columns: minmax(19rem, 2fr) minmax(26rem, 3fr);
+    align-items: start;
+  }
+}
+
+#entradas,
+#resultados {
+  border: 1px solid #000;
+  padding: 1rem;
+  min-width: 0;
+}
+
+.campo {
+  margin: 0 0 1.1rem;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.1rem;
+  min-width: 0;
+}
+
+legend,
+.campo > label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 0.3rem;
+  padding: 0;
+}
+
+label.opcion {
+  display: block;
+  font-weight: normal;
+  padding: 0.15rem 0;
+}
+
+input[type="text"],
+input[type="date"] {
+  display: block;
+  width: 100%;
+  max-width: 15rem;
+  font: inherit;
+  padding: 0.4rem 0.5rem;
+  color: #000;
+  background: #fff;
+  border: 1px solid #000;
+  border-radius: 0;
+}
+
+input[aria-invalid="true"] {
+  border-color: #c00;
+  outline: 1px solid #c00;
+}
+
+input[type="range"] {
+  width: 100%;
+  max-width: 24rem;
+  margin: 0.2rem 0;
+}
+
+output {
+  font-weight: bold;
+}
+
+button {
+  font: inherit;
+  color: #000;
+  background: #fff;
+  border: 1px solid #000;
+  border-radius: 0;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+}
+
+button:hover,
+button:focus-visible {
+  background: #e8e8e8;
+}
+
+button.enlace {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #00c;
+  text-decoration: underline;
+}
+
+.atajos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.45rem 0 0.2rem;
+}
+
+.atajos button {
+  font-size: 0.9rem;
+}
+
+.ayuda {
+  font-size: 0.9rem;
+  margin: 0.3rem 0 0;
+}
+
+.error {
+  color: #c00;
+}
+
+.aviso {
+  border: 1px solid #000;
+  padding: 0.6rem 0.8rem;
+}
+
+.avisos {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.avisos li {
+  border: 1px solid #c00;
+  padding: 0.5rem 0.7rem;
+  margin-bottom: 0.4rem;
+}
+
+.unidades label.opcion {
+  display: inline-block;
+  margin-right: 1rem;
+}
+
+.panel {
+  border-top: 1px solid #000;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+}
+
+.muestra,
+.detalle,
+.pie {
+  font-size: 0.9rem;
+}
+
+.centro {
+  font-size: 1.05rem;
+  margin-bottom: 0.2rem;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.6rem 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rules above and below the table and under its head, as the tables of the
+   note, and none between the rows. */
+thead tr {
+  border-top: 1.5px solid #000;
+  border-bottom: 1px solid #000;
+}
+
+tbody tr:last-child {
+  border-bottom: 1.5px solid #000;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.3rem 0.5rem 0.3rem 0;
+  vertical-align: top;
+}
+
+thead th {
+  font-weight: bold;
+}
+
+tbody th {
+  font-weight: normal;
+}
+
+.parametros {
+  font-size: 0.85rem;
+}
+
+.parametros td,
+.parametros th {
+  white-space: nowrap;
+}
+
+.desplazable {
+  overflow-x: auto;
+}
+
+.grafico {
+  display: block;
+  margin: 0.4rem 0 0.2rem;
+}
+
+.grafico text {
+  font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
+  font-size: 12px;
+}
+
+#mas {
+  margin-top: 1.25rem;
+}
+
+details {
+  border-top: 1px solid #000;
+  padding: 0.6rem 0;
+}
+
+details:last-child {
+  border-bottom: 1px solid #000;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+details > :not(summary) {
+  margin-top: 0.6rem;
+}
+
+footer {
+  font-size: 0.85rem;
+  margin-top: 1.5rem;
+}
+
+dialog {
+  width: min(42rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  overflow-y: auto;
+  color: #000;
+  background: #fff;
+  border: 1px solid #000;
+  padding: 1.25rem 1.25rem 1rem;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+dialog form {
+  margin-top: 1rem;
+  text-align: right;
+}
+
+dialog button {
+  font-weight: bold;
+  padding: 0.45rem 1.2rem;
+}
+
+</style>
+</head>
+<body>
+<!-- The calculator of the note "Is it worth hedging cattle feed with futures?",
+     of the series Quant y campo, written by analisis/08_pagina_calculadora.py
+     from the files of calculadora/ and datos/calculadora/. -->
+
+<dialog id="advertencia" open aria-labelledby="advertencia-titulo">
+  <h2 id="advertencia-titulo">Advertencia</h2>
+  <p>Esta calculadora resume lo que pasó con coberturas de 26 semanas entre 2018 y 2026 con los futuros de Euronext, según la nota "¿Compensa cubrir el pienso con futuros?". No es una recomendación ni un asesoramiento financiero: no sabe nada de tu explotación, de tu banco ni de tu fiscalidad, y los próximos años no tienen por qué parecerse a esos.</p>
+  <p>Los rangos son los de esos años, y fuera de muestra algunos se quedaron cortos, sobre todo los de una campaña con cobertura, así que conviene leerlos junto a los de cualquier semana. En esos años cubrir no abarató el pienso: redujo cuánto varía su coste, no lo que cuesta de media.</p>
+  <p>Cubrir con futuros exige una cuenta con un intermediario, garantías y liquidaciones diarias que hay que poder pagar aunque luego se recuperen, y contratos enteros de 50 t.</p>
+  <p>Los precios los escribes tú, y no se guardan ni se envían a ningún sitio: todo se calcula en tu navegador. Los parámetros salen de datos públicos del MAPA y del BCE y de estadísticos calculados con datos de CME (Databento) y Euronext, con datos hasta la semana del 23 de noviembre de 2026.</p>
+  <form method="dialog">
+    <button type="submit" id="entendido">Entendido</button>
+  </form>
+</dialog>
+
+<header>
+  <h1>Calculadora de cobertura del pienso</h1>
+  <p class="subtitulo">Cuánto puede costar el pienso dentro de 26 semanas, sin cubrir y cubriendo parte de la compra con futuros de trigo o de maíz de Euronext, según lo que pasó entre 2018 y 2026.</p>
+  <p><button type="button" id="ver-advertencia" class="enlace">Leer la advertencia</button></p>
+</header>
+
+<noscript>
+  <p class="aviso">Esta calculadora necesita JavaScript, que está desactivado en tu navegador. Todo se calcula en tu navegador, sin enviar nada.</p>
+</noscript>
+
+<main>
+  <section id="entradas" aria-labelledby="entradas-titulo">
+    <h2 id="entradas-titulo">Tu compra</h2>
+
+    <fieldset class="campo">
+      <legend>Futuro con el que cubres</legend>
+      <label class="opcion"><input type="radio" name="instrumento" value="EBM" checked> Trigo de Euronext (EBM)</label>
+      <label class="opcion"><input type="radio" name="instrumento" value="EMA"> Maíz de Euronext (EMA)</label>
+    </fieldset>
+
+    <div class="campo">
+      <label for="apertura">Día en que abres la cobertura</label>
+      <input type="date" id="apertura" required>
+      <p class="ayuda" id="apertura-ayuda"></p>
+      <p class="ayuda" id="campana-ayuda"></p>
+    </div>
+
+    <div class="campo">
+      <label for="vacas">Vacas</label>
+      <input type="text" inputmode="decimal" id="vacas" value="100" autocomplete="off">
+    </div>
+
+    <div class="campo">
+      <label for="kilos">Kilos de pienso por vaca y año</label>
+      <input type="text" inputmode="decimal" id="kilos" value="1.414" autocomplete="off">
+      <p class="atajos">
+        <button type="button" data-kilos="400">Solo las vacas: 400 kg</button>
+        <button type="button" data-kilos="1.414">Vacas y cebo de sus terneros: 1.414 kg</button>
+      </p>
+      <p class="ayuda" id="compra-ayuda"></p>
+    </div>
+
+    <div class="campo">
+      <label for="ratio">Parte de cada compra que cubres: <output id="ratio-valor" for="ratio">75&nbsp;%</output></label>
+      <input type="range" id="ratio" min="0" max="150" step="5" value="75">
+      <p class="ayuda">La nota toma como referencia tres cuartas partes, el 75&nbsp;%. Por encima del 100&nbsp;% se cubre más pienso del que se compra.</p>
+    </div>
+
+    <div class="campo">
+      <label for="pienso">Precio del pienso de cebo de terneros, en €/t</label>
+      <input type="text" inputmode="decimal" id="pienso" autocomplete="off">
+      <p class="ayuda">El de la semana, en la <a href="https://www.mapa.gob.es/dam/mapa/contenido/ganaderia/temas/alimentacion-animal/precios/historico-precios.pdf" target="_blank" rel="noopener noreferrer">estimación semanal de precios de piensos del MAPA</a> (tabla de cebo de terneros). Sale con una semana de retraso: si la de esta semana aún no está, usa la última.</p>
+      <p class="ayuda error" id="pienso-error" hidden></p>
+    </div>
+
+    <div class="campo">
+      <label for="futuro">Precio del futuro, en €/t</label>
+      <input type="text" inputmode="decimal" id="futuro" autocomplete="off">
+      <p class="ayuda" id="futuro-ayuda"></p>
+      <p class="ayuda error" id="futuro-error" hidden></p>
+    </div>
+  </section>
+
+  <section id="resultados" aria-labelledby="resultados-titulo">
+    <h2 id="resultados-titulo">Lo que pasó con coberturas como esta</h2>
+    <p id="resultados-vacio">Escribe el precio del pienso y el del futuro para ver el rango.</p>
+    <div id="resultados-contenido" aria-live="polite" hidden>
+      <p id="resumen"></p>
+      <ul id="avisos" class="avisos"></ul>
+      <fieldset class="unidades">
+        <legend>Ver en</legend>
+        <label class="opcion"><input type="radio" name="unidad" value="tonelada" checked> €/t</label>
+        <label class="opcion"><input type="radio" name="unidad" value="vaca"> € por vaca y año</label>
+      </fieldset>
+      <div id="paneles"></div>
+    </div>
+  </section>
+</main>
+
+<section id="mas" aria-label="Más información">
+  <details>
+    <summary>Cómo se calcula</summary>
+    <p>La calculadora es la regresión de la sección 7 de la nota, ecuación (4), ajustada sobre las coberturas de 26 semanas abiertas cada semana desde 2018 con el contrato que sobrevive a las 26 semanas: el cambio del pienso en esas semanas se explica por el cambio del futuro y por lo que la base del día de apertura (el pienso menos el futuro) se aparta de su media de ese mes.</p>
+    <p>El centro es el pienso de hoy más <i>a</i>, más <i>g</i> por esa desviación de la base. Es el mismo sin cubrir y cubriendo, porque en esos años no hubo un cambio esperado del futuro que se pudiera distinguir de cero (sección 6 de la nota). Lo que cambia al cubrir es el rango: son los cuantiles de lo que el coste se apartó de su centro en esas coberturas, con la parte cubierta que dan los contratos enteros, interpolando entre los ratios de 0 a 1,5 de cuarto en cuarto.</p>
+    <p>Las coberturas de una campaña son las que se abren en sus semanas ISO (de la 16 a la 20 para la compra de otoño, y de la 46 a la 50 para la de primavera), y las de cualquier semana son todas. Las toneladas de cada compra son las vacas por los kilos por vaca y año entre 2.000, porque se compra dos veces al año, y las cifras por vaca y año son las de por tonelada multiplicadas por las toneladas de pienso de una vaca en un año.</p>
+  </details>
+  <details>
+    <summary>Parámetros de la calculadora</summary>
+    <div id="parametros-tablas"></div>
+  </details>
+</section>
+
+<footer>
+  <p>Parámetros con datos hasta la semana del 23 de noviembre de 2026. Fuentes: Ministerio de Agricultura, Pesca y Alimentación (MAPA), Banco Central Europeo (BCE), CME Group (por Databento) y Euronext. La página solo lleva estadísticos calculados con esos datos (medias de la base por mes, coeficientes y cuantiles), y ningún precio.</p>
+  <p>Los parámetros se publican con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, y se citan así: Roberto Cepeda Rocandio, "Is it worth hedging cattle feed with futures?", Quant y campo, 2026. El código de la página tiene licencia MIT.</p>
+</footer>
+
+<script type="application/json" id="parametros">
+{
+  "horizonte_semanas": 26,
+  "ultima_semana": "2026-11-23",
+  "nivel_intervalos": 0.95,
+  "replicas_bootstrap": 2000,
+  "semilla": 20261212,
+  "bloque_bootstrap": {
+    "otono": 5,
+    "primavera": 5,
+    "cualquiera": 52
+  },
+  "probabilidades_cuantiles": [
+    5,
+    10,
+    25,
+    50,
+    75,
+    90,
+    95
+  ],
+  "ratios": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5
+  ],
+  "campanas": {
+    "otono": {
+      "semanas_iso_apertura": [
+        16,
+        20
+      ]
+    },
+    "primavera": {
+      "semanas_iso_apertura": [
+        46,
+        50
+      ]
+    },
+    "cualquiera": {
+      "semanas_iso_apertura": null
+    }
+  },
+  "instrumentos": {
+    "EBM": {
+      "lote_t": 50.0,
+      "ventana_inicio": "2018-01-01",
+      "ventanas": {
+        "candidatas": 439,
+        "sin_cambio_futuro": 6,
+        "iliquidas": 0,
+        "n": 433
+      },
+      "base_media_mes": {
+        "1": 80.30243902439025,
+        "2": 82.18027777777777,
+        "3": 84.20897435897436,
+        "4": 73.80871794871794,
+        "5": 69.98435897435898,
+        "6": 68.4865625,
+        "7": 68.545,
+        "8": 69.93457142857143,
+        "9": 64.24000000000001,
+        "10": 66.18222222222222,
+        "11": 79.26272727272728,
+        "12": 81.52757575757575
+      },
+      "prima": {
+        "cambio_relativo_esperado": 0.013275206165645148,
+        "inf": -0.046270959635673674,
+        "sup": 0.07282137196696398,
+        "muestra": "2018",
+        "version": "libre"
+      },
+      "campanas": {
+        "otono": {
+          "n": 45,
+          "primera_apertura": "2018-04-16",
+          "ultima_apertura": "2026-05-11",
+          "a": 0.45491470027894004,
+          "a_inf": -4.5101717410236875,
+          "a_sup": 6.157492103176066,
+          "h": 0.5874630580353528,
+          "h_inf": 0.47365694890861587,
+          "h_sup": 0.6750119086766432,
+          "g": -0.6246037927323953,
+          "g_inf": -0.7372055178488924,
+          "g_sup": -0.3456101047472319,
+          "E": 0.8376001084303727,
+          "sigma_residuo": 9.125112500060407,
+          "sd_cambio_pienso": 22.122982046877514,
+          "cuantiles": {
+            "0": [
+              -26.0651085609818,
+              -18.368270126851133,
+              -11.34675307373945,
+              -1.0704344197881355,
+              12.273518972895436,
+              35.90137888402495,
+              41.83499773640519
+            ],
+            "0.25": [
+              -16.201332492732433,
+              -12.560845501234008,
+              -7.65925307373945,
+              -3.0388654390084016,
+              7.586018972895436,
+              23.245073445922568,
+              26.722497736405188
+            ],
+            "0.5": [
+              -12.68374892919551,
+              -9.811123733351183,
+              -7.001603027651754,
+              -1.3931412034144355,
+              5.21564264384981,
+              14.103819342480504,
+              18.569383710142393
+            ],
+            "0.75": [
+              -17.68142465710944,
+              -14.336237285001141,
+              -7.249301887132772,
+              -1.7889810271045636,
+              7.738632749601745,
+              14.72888893548134,
+              16.985011852845176
+            ],
+            "1": [
+              -27.973894078653174,
+              -24.744649404646346,
+              -11.983335277116957,
+              -1.802733042070189,
+              12.210311641134851,
+              21.425170006656604,
+              23.65842723112222
+            ],
+            "1.25": [
+              -40.03401777675095,
+              -34.40307130431363,
+              -16.374301887132773,
+              0.884766957929811,
+              15.979372697769232,
+              30.190005881845796,
+              32.86991975068515
+            ],
+            "1.5": [
+              -56.03538333167537,
+              -45.31696381113227,
+              -20.936801887132773,
+              2.0018074347606998,
+              21.34492619668402,
+              39.50154313890066,
+              42.182740665000196
+            ]
+          }
+        },
+        "primavera": {
+          "n": 37,
+          "primera_apertura": "2018-11-12",
+          "ultima_apertura": "2025-12-08",
+          "a": -2.9553754277062496,
+          "a_inf": -15.38980748665019,
+          "a_sup": 10.919669069160229,
+          "h": 0.7859665726776767,
+          "h_inf": 0.4879075410491839,
+          "h_sup": 0.8749816427279508,
+          "g": -0.30877957434420544,
+          "g_inf": -0.8869570538310667,
+          "g_sup": 0.5874567774383848,
+          "E": 0.8905800651043417,
+          "sigma_residuo": 17.06152635501411,
+          "sd_cambio_pienso": 50.125401402540064,
+          "cuantiles": {
+            "0": [
+              -49.232599568434146,
+              -46.761572475878836,
+              -16.167323445114405,
+              -9.931737539981366,
+              36.99000817165514,
+              110.19110918357735,
+              112.0936242783429
+            ],
+            "0.25": [
+              -32.586409536387066,
+              -28.155109357525347,
+              -18.44889012021242,
+              -7.496854576951273,
+              30.49000817165514,
+              74.17705759127323,
+              79.20444191071127
+            ],
+            "0.5": [
+              -26.717719558316574,
+              -23.67691858125782,
+              -10.203278226831053,
+              -5.196415598234044,
+              23.99000817165514,
+              35.65208013439838,
+              46.91390118183717
+            ],
+            "0.75": [
+              -32.905219558316574,
+              -24.115301712275024,
+              -6.576490321848919,
+              0.005762460018633675,
+              15.268789216463233,
+              18.832880865426617,
+              20.752490532080326
+            ],
+            "1": [
+              -40.69551117246846,
+              -33.080786347418574,
+              -13.871854576951273,
+              0.5826765548855946,
+              10.990008171655141,
+              21.000399555331832,
+              25.620018410848015
+            ],
+            "1.25": [
+              -56.87278005742057,
+              -49.46936597458379,
+              -26.101242773650092,
+              4.236492650776761,
+              8.882670582917228,
+              18.988549794772755,
+              44.607518410848016
+            ],
+            "1.5": [
+              -90.62278005742057,
+              -75.69140603123651,
+              -27.788742773650092,
+              2.8186485020019703,
+              10.598408546173985,
+              24.988777806800513,
+              63.59501841084801
+            ]
+          }
+        },
+        "cualquiera": {
+          "n": 433,
+          "primera_apertura": "2018-01-01",
+          "ultima_apertura": "2026-05-25",
+          "a": 0.3700793707799476,
+          "a_inf": -6.337399980957617,
+          "a_sup": 6.251354889108041,
+          "h": 0.7363496535817621,
+          "h_inf": 0.5287814524808556,
+          "h_sup": 0.8213450262193878,
+          "g": -0.46818179302808355,
+          "g_inf": -0.7060465271712714,
+          "g_sup": -0.276600905569012,
+          "E": 0.8436936441285424,
+          "sigma_residuo": 14.182623239172035,
+          "sd_cambio_pienso": 35.789909596610904,
+          "cuantiles": {
+            "0": [
+              -43.64963279229614,
+              -28.888019992317165,
+              -19.244424984781297,
+              -2.8031018099166367,
+              20.47797092806582,
+              44.194263082472304,
+              81.4099081874878
+            ],
+            "0.25": [
+              -28.681475131128614,
+              -21.624279983158193,
+              -15.29348222426346,
+              -3.2270151646654677,
+              14.957017811706393,
+              32.45395581130342,
+              58.2608895951944
+            ],
+            "0.5": [
+              -21.261819123321896,
+              -17.2085788694047,
+              -10.92662977196612,
+              -2.8575079889851267,
+              10.400970977870227,
+              23.33805247176202,
+              35.531251837297404
+            ],
+            "0.75": [
+              -20.48642415712344,
+              -17.758805492672828,
+              -11.211008102428506,
+              -1.2270151646654677,
+              11.344216460694241,
+              18.25838699797035,
+              22.09489575311267
+            ],
+            "1": [
+              -29.539261012640594,
+              -23.731462358112022,
+              -13.890357478483919,
+              -1.4976298083276252,
+              11.568851950489845,
+              23.075952206705765,
+              27.58907810505673
+            ],
+            "1.25": [
+              -44.42616716311067,
+              -34.47466961488688,
+              -16.93553732273174,
+              -2.6374892628884368,
+              14.93728970225446,
+              30.377316324548367,
+              37.0618789366658
+            ],
+            "1.5": [
+              -60.95791846640724,
+              -49.08359367936032,
+              -20.497899035966814,
+              -2.666037621558086,
+              17.325875037083705,
+              39.742407612910235,
+              49.35641127707397
+            ]
+          }
+        }
+      }
+    },
+    "EMA": {
+      "lote_t": 50.0,
+      "ventana_inicio": "2018-01-01",
+      "ventanas": {
+        "candidatas": 439,
+        "sin_cambio_futuro": 6,
+        "iliquidas": 0,
+        "n": 433
+      },
+      "base_media_mes": {
+        "1": 85.9,
+        "2": 95.22888888888889,
+        "3": 100.74102564102564,
+        "4": 89.9625641025641,
+        "5": 86.10615384615386,
+        "6": 87.4709375,
+        "7": 81.39222222222222,
+        "8": 82.07028571428572,
+        "9": 77.93852941176472,
+        "10": 80.335,
+        "11": 86.4369696969697,
+        "12": 85.31545454545454
+      },
+      "prima": {
+        "cambio_relativo_esperado": 0.019492627132640106,
+        "inf": -0.03608984453705239,
+        "sup": 0.0750750988023326,
+        "muestra": "2018",
+        "version": "kappa_fijo_EBM"
+      },
+      "campanas": {
+        "otono": {
+          "n": 45,
+          "primera_apertura": "2018-04-16",
+          "ultima_apertura": "2026-05-11",
+          "a": -1.1531582157679314,
+          "a_inf": -5.479353398191278,
+          "a_sup": 6.496124235064959,
+          "h": 0.5739452394476041,
+          "h_inf": 0.37689606903146883,
+          "h_sup": 0.9865640050102907,
+          "g": -0.4016133680650736,
+          "g_inf": -0.5447863796962162,
+          "g_sup": 0.07473442627798989,
+          "E": 0.8031605177206611,
+          "sigma_residuo": 10.046191837528859,
+          "sd_cambio_pienso": 22.122982046877514,
+          "cuantiles": {
+            "0": [
+              -21.88697349298825,
+              -17.65691865166101,
+              -11.077325344449608,
+              -2.631553499691409,
+              17.35501979217427,
+              30.987286472766424,
+              40.36790623228568
+            ],
+            "0.25": [
+              -14.836973492988252,
+              -12.337226385294029,
+              -6.787781532723136,
+              -1.5369198520081468,
+              7.204702627335266,
+              22.19056429457976,
+              30.47474336253159
+            ],
+            "0.5": [
+              -11.052926330977192,
+              -8.87349071716865,
+              -5.474376893805275,
+              -1.8502815327231357,
+              3.3599950454507077,
+              12.978064294579756,
+              22.26255710414939
+            ],
+            "0.75": [
+              -12.38436027677754,
+              -7.340978045215394,
+              -4.329774211043027,
+              0.16122668652544192,
+              3.1050197921742715,
+              9.401846934000393,
+              16.632208437957786
+            ],
+            "1": [
+              -21.462896289635598,
+              -12.664251413393899,
+              -6.631651454576723,
+              -1.1546880449431782,
+              5.775623106194725,
+              11.022955292634602,
+              13.627008847207614
+            ],
+            "1.25": [
+              -31.300396289635593,
+              -21.706899209215113,
+              -7.801041140044005,
+              -1.2483978102204034,
+              8.578973264434556,
+              13.155219492771845,
+              20.065315997615805
+            ],
+            "1.5": [
+              -41.13789628963559,
+              -31.344399209215112,
+              -10.890004954549292,
+              -1.1858978102204034,
+              11.420225788956973,
+              18.917719492771848,
+              25.325860709923923
+            ]
+          }
+        },
+        "primavera": {
+          "n": 37,
+          "primera_apertura": "2018-11-12",
+          "ultima_apertura": "2025-12-08",
+          "a": -1.0450443164740955,
+          "a_inf": -9.797432441302854,
+          "a_sup": 11.29218069102989,
+          "h": 0.8838227850642983,
+          "h_inf": 0.6024681730884035,
+          "h_sup": 1.0536558898013983,
+          "g": -0.20648650248711353,
+          "g_inf": -0.7600766044842467,
+          "g_sup": 0.8803771286365599,
+          "E": 0.881660435032435,
+          "sigma_residuo": 17.743309967099346,
+          "sd_cambio_pienso": 50.125401402540064,
+          "cuantiles": {
+            "0": [
+              -57.733553802822115,
+              -55.1482216019335,
+              -15.981670796634312,
+              -10.457757974027878,
+              32.83786442101483,
+              109.58297566077532,
+              111.5206425883523
+            ],
+            "0.25": [
+              -38.18014226138086,
+              -33.048221601933506,
+              -14.068080996910457,
+              -7.428197851071694,
+              16.185880038056823,
+              84.55135658299727,
+              88.54841440226699
+            ],
+            "0.5": [
+              -24.15846105356005,
+              -19.73253972164085,
+              -9.30196214183401,
+              -4.865697851071694,
+              7.090475378871357,
+              56.601356582997255,
+              67.32341440226699
+            ],
+            "0.75": [
+              -20.807105259137582,
+              -17.708980092163657,
+              -6.576824780765627,
+              -1.7665301030170433,
+              3.483486253844692,
+              28.65135658299724,
+              46.09841440226699
+            ],
+            "1": [
+              -30.152364719237056,
+              -25.33222878397956,
+              -13.66205939496963,
+              0.25930214892830605,
+              6.2939178784547565,
+              26.504259739701748,
+              29.90170053635572
+            ],
+            "1.25": [
+              -42.651139197216644,
+              -37.55575251716443,
+              -20.068080996910457,
+              0.16724202597212212,
+              6.175248158876762,
+              22.479312138468856,
+              51.76846704002687
+            ],
+            "1.5": [
+              -61.405941605325665,
+              -49.79647066067826,
+              -22.73167079663431,
+              -13.53705939496963,
+              9.760810460564418,
+              34.46681213846884,
+              73.59346704002687
+            ]
+          }
+        },
+        "cualquiera": {
+          "n": 433,
+          "primera_apertura": "2018-01-01",
+          "ultima_apertura": "2026-05-25",
+          "a": -0.2517423756566228,
+          "a_inf": -5.182457245087162,
+          "a_sup": 6.182638467194835,
+          "h": 0.7820855778187646,
+          "h_inf": 0.5586700692039717,
+          "h_sup": 0.9966924974489269,
+          "g": -0.38854860399085045,
+          "g_inf": -0.6745725073027397,
+          "g_sup": -0.27612447696079395,
+          "E": 0.8174390361734081,
+          "sigma_residuo": 15.327531134325135,
+          "sd_cambio_pienso": 35.789909596610904,
+          "cuantiles": {
+            "0": [
+              -49.21455869746335,
+              -27.035466453620035,
+              -15.893194346661055,
+              -3.5478124989695194,
+              19.012147558014465,
+              44.400211004036024,
+              82.74633128464434
+            ],
+            "0.25": [
+              -30.77227378047074,
+              -19.429068253826934,
+              -12.598749011282392,
+              -3.7184463336062064,
+              10.991411297693048,
+              33.75930088934022,
+              58.33684007337635
+            ],
+            "0.5": [
+              -19.93419448971435,
+              -15.18580155827682,
+              -9.89967312753763,
+              -2.542166686996936,
+              6.935365096291395,
+              23.78942621940379,
+              37.63840678383813
+            ],
+            "0.75": [
+              -22.701010002974673,
+              -15.938258862983833,
+              -8.559176690298369,
+              -1.2325974783671114,
+              8.503858099904136,
+              15.628143880393214,
+              24.755644204183174
+            ],
+            "1": [
+              -32.09959841138068,
+              -21.994992844576277,
+              -9.566108077287964,
+              -0.2670930553766766,
+              7.596873020800478,
+              18.70867187113526,
+              28.752677407697398
+            ],
+            "1.25": [
+              -45.787432809728635,
+              -32.35399238365669,
+              -13.53732900083209,
+              -1.2194507275060866,
+              10.277739856118728,
+              21.064087091820863,
+              39.57645517955737
+            ],
+            "1.5": [
+              -64.4754453676284,
+              -44.76589804935718,
+              -19.36038492105449,
+              -2.079151114957769,
+              13.656785712648709,
+              29.460557584495664,
+              50.56821956230044
+            ]
+          }
+        }
+      }
+    },
+    "ZC": {
+      "lote_t": 127.0,
+      "ventana_inicio": "2016-01-04",
+      "ventanas": {
+        "candidatas": 543,
+        "sin_cambio_futuro": 0,
+        "iliquidas": 0,
+        "n": 543
+      },
+      "base_media_mes": {
+        "1": 124.82168181005828,
+        "2": 123.73733935980782,
+        "3": 129.55500493664024,
+        "4": 124.31885627801945,
+        "5": 123.40836933205348,
+        "6": 118.98493004903563,
+        "7": 124.5105686879257,
+        "8": 128.3077408100982,
+        "9": 122.95378682271121,
+        "10": 122.0567283355293,
+        "11": 123.76477189436743,
+        "12": 124.93937752466779
+      },
+      "prima": {
+        "cambio_relativo_esperado": 0.0019870796861074513,
+        "inf": -0.053357280746999,
+        "sup": 0.0573314401192139,
+        "muestra": "2010",
+        "version": "libre"
+      },
+      "campanas": {
+        "otono": {
+          "n": 55,
+          "primera_apertura": "2016-04-18",
+          "ultima_apertura": "2026-05-11",
+          "a": 8.652877552726322,
+          "a_inf": 0.30871737170471186,
+          "a_sup": 15.999832352808113,
+          "h": 1.0406591399508345,
+          "h_inf": 0.6320303245053833,
+          "h_sup": 1.3153948617643085,
+          "g": -0.3990514989077525,
+          "g_inf": -0.6243381212392377,
+          "g_sup": 0.1621313013695034,
+          "E": 0.6422024083471729,
+          "sigma_residuo": 12.31427072317231,
+          "sd_cambio_pienso": 20.20201933934342,
+          "cuantiles": {
+            "0": [
+              -27.93332388510179,
+              -27.212331772855347,
+              -20.17599547286909,
+              -13.909731695419742,
+              7.620729392217338,
+              19.43732815664461,
+              24.109871017425643
+            ],
+            "0.25": [
+              -23.31930186547523,
+              -21.479079836878554,
+              -16.837963806259523,
+              -11.834832978821815,
+              5.464516994330004,
+              20.160159445534607,
+              22.583530020929686
+            ],
+            "0.5": [
+              -19.570231567248637,
+              -17.193283786398148,
+              -13.610926560939397,
+              -9.64473808545522,
+              3.9661706672074057,
+              19.22318612034226,
+              21.041662216054917
+            ],
+            "0.75": [
+              -17.981783660527128,
+              -16.511338266559736,
+              -10.02875694958002,
+              -6.991773316589942,
+              3.113673711940077,
+              19.4873649845099,
+              22.021652314525635
+            ],
+            "1": [
+              -16.39447766685644,
+              -13.071138087746395,
+              -7.164717670416797,
+              -3.863122116164435,
+              4.471794038376442,
+              18.809612135503432,
+              22.362050754318425
+            ],
+            "1.25": [
+              -15.40945034219692,
+              -10.654192167264773,
+              -6.443884106692401,
+              0.4183706020781095,
+              7.623979748926323,
+              19.31298546107592,
+              24.35943838553088
+            ],
+            "1.5": [
+              -15.789783623396719,
+              -11.387543639599851,
+              -6.5605812341854595,
+              3.9671380343278386,
+              10.116372456106962,
+              18.841860726210555,
+              28.393219058544997
+            ]
+          }
+        },
+        "primavera": {
+          "n": 50,
+          "primera_apertura": "2016-11-14",
+          "ultima_apertura": "2025-12-08",
+          "a": -1.164715327978631,
+          "a_inf": -9.08695284593964,
+          "a_sup": 8.321710375796659,
+          "h": 0.9917183346841839,
+          "h_inf": 0.5264026464216949,
+          "h_sup": 1.3510152084008116,
+          "g": -0.5122042434663617,
+          "g_inf": -0.9027482769553737,
+          "g_sup": 0.34977868680997726,
+          "E": 0.7628596979711053,
+          "sigma_residuo": 21.58818878981741,
+          "sd_cambio_pienso": 43.41745991122531,
+          "cuantiles": {
+            "0": [
+              -42.63764027512935,
+              -24.007056780229806,
+              -15.32122664389869,
+              -10.987062442097393,
+              19.33692047524435,
+              50.148865534570746,
+              116.19807794863792
+            ],
+            "0.25": [
+              -36.326963139719524,
+              -18.08914559501436,
+              -13.426915622947831,
+              -7.020223440192669,
+              19.7966892280416,
+              30.336750856449857,
+              97.0817527501554
+            ],
+            "0.5": [
+              -27.907771550260982,
+              -18.558037848096426,
+              -11.833256744990553,
+              -3.8351904478498575,
+              9.091679373037335,
+              28.296830196668015,
+              76.26994709647086
+            ],
+            "0.75": [
+              -24.50317876133257,
+              -21.79380168326486,
+              -12.679912748104783,
+              -2.3693253423348617,
+              7.725098635936803,
+              28.78801643149405,
+              56.01296086153965
+            ],
+            "1": [
+              -34.2151166651345,
+              -25.09734054736385,
+              -12.094737791668203,
+              1.8487408625570296,
+              9.565220272325735,
+              29.27920266632009,
+              35.57232284320088
+            ],
+            "1.25": [
+              -52.740067620730386,
+              -28.051158613716588,
+              -9.901598238709829,
+              3.4745545381185803,
+              14.028022801901331,
+              20.64689498741024,
+              26.33372848546945
+            ],
+            "1.5": [
+              -71.26501857632627,
+              -32.01332300859018,
+              -12.105658950783912,
+              1.1087603638931576,
+              12.686034981703777,
+              23.126288998192805,
+              28.77906752433045
+            ]
+          }
+        },
+        "cualquiera": {
+          "n": 543,
+          "primera_apertura": "2016-01-04",
+          "ultima_apertura": "2026-05-25",
+          "a": 4.063325781578072,
+          "a_inf": -3.0927098313682357,
+          "a_sup": 8.716910925755238,
+          "h": 0.9120910149668731,
+          "h_inf": 0.5884379714324853,
+          "h_sup": 1.1168045377225269,
+          "g": -0.47283098527962747,
+          "g_inf": -0.6358117194446029,
+          "g_sup": -0.2894643566859144,
+          "E": 0.7677400090715064,
+          "sigma_residuo": 15.563877266617698,
+          "sd_cambio_pienso": 32.235011661873344,
+          "cuantiles": {
+            "0": [
+              -32.964054165359684,
+              -27.17746099113604,
+              -19.69260145093081,
+              -9.119297198216433,
+              12.248427458506823,
+              34.61030650042656,
+              51.438269866645896
+            ],
+            "0.25": [
+              -25.59220675262035,
+              -20.676321251040537,
+              -15.724992709980741,
+              -7.126598300722247,
+              8.917820518278688,
+              26.556442871577605,
+              38.34130519515301
+            ],
+            "0.5": [
+              -21.387565883179082,
+              -17.45773715824175,
+              -11.822741264025407,
+              -5.054677413205692,
+              6.5186406141087545,
+              19.834135605901952,
+              31.160919140569394
+            ],
+            "0.75": [
+              -18.31599374853799,
+              -15.649477033011822,
+              -9.667623969077912,
+              -2.546038843531738,
+              5.583392864530133,
+              16.18342047309959,
+              25.931569211212274
+            ],
+            "1": [
+              -24.886538720301754,
+              -17.263160337883235,
+              -8.705931873474315,
+              -0.00833894449713668,
+              7.57900932925607,
+              16.537720451277824,
+              24.847923631986717
+            ],
+            "1.25": [
+              -33.80710009345906,
+              -23.39450128447668,
+              -9.548165105474112,
+              2.7193225340706526,
+              10.650640612928374,
+              19.960532449428033,
+              25.231396911420703
+            ],
+            "1.5": [
+              -42.98267684064117,
+              -30.838676892563125,
+              -11.022791975807845,
+              4.7428976792127315,
+              14.530721635694103,
+              25.736992406839985,
+              32.42214550391579
+            ]
+          }
+        }
+      }
+    }
+  }
+}
+
+</script>
+<script>
+/* The engine of the calculator page: comun.calculadora.estimate written again
+   in JavaScript, with the calendar it needs (the ISO week, the month and the
+   campaign of an opening) and the futures contract the user has to look up,
+   so that the page computes in the browser what the Python computes and sends
+   nothing anywhere. It also reads the numbers a person types in a Spanish
+   page. tests/test_calculadora_js.py runs it under node against the Python.
+
+   Every operation follows the order of the Python, so that the two give the
+   same floating point numbers and the tests can ask for equality. Why are
+   dates milliseconds at midnight UTC, and not Date objects in local time? So
+   that no time zone and no change of the clock can move a day into another
+   week. They come in and go out as YYYY-MM-DD.
+*/
+"use strict";
+
+const motor = (() => {
+  const DAY = 86400000;
+  const WEEK = 7 * DAY;
+  // The month of a week is that of its Wednesday (rule 1 of comun.descriptiva),
+  // and a contract rolls in the week of the last Wednesday before its first
+  // delivery day (rule 5 of comun.semanal).
+  const WEDNESDAY = 2;
+  // Euronext lists its milling wheat for March, May, September and December
+  // and its maize for March, June, August and November. Maize had a January
+  // delivery too until 2022, which the page, looking forward, leaves out.
+  const DELIVERY_MONTHS = {EBM: [3, 5, 9, 12], EMA: [3, 6, 8, 11]};
+
+  function parseDay(text) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(text).trim());
+    if (!match) throw new Error(`a day must read YYYY-MM-DD, got ${JSON.stringify(text)}`);
+    const [year, month, day] = match.slice(1).map(Number);
+    const time = Date.UTC(year, month - 1, day);
+    const back = new Date(time);
+    if (back.getUTCMonth() !== month - 1 || back.getUTCDate() !== day) {
+      throw new Error(`there is no day ${text}`);
+    }
+    return time;
+  }
+
+  function formatDay(time) {
+    return new Date(time).toISOString().slice(0, 10);
+  }
+
+  function weekday(time) {
+    // 0 for Monday, as pandas counts.
+    return (new Date(time).getUTCDay() + 6) % 7;
+  }
+
+  function isoWeek(monday) {
+    // The week belongs to the year of its Thursday, and week 1 holds the
+    // first Thursday of that year.
+    const thursday = monday + 3 * DAY;
+    const january1 = Date.UTC(new Date(thursday).getUTCFullYear(), 0, 1);
+    return Math.floor((thursday - january1) / WEEK) + 1;
+  }
+
+  /* The campaign of an opening in the ISO week ``week``, the one of the JSON
+     whose weeks hold it, or the one without weeks (any week) otherwise. */
+  function campaignOf(parameters, week) {
+    let anyWeek = null;
+    for (const [campaign, entry] of Object.entries(parameters.campanas)) {
+      const weeks = entry.semanas_iso_apertura;
+      if (weeks === null) {
+        anyWeek = campaign;
+      } else if (weeks[0] <= week && week <= weeks[1]) {
+        return campaign;
+      }
+    }
+    return anyWeek;
+  }
+
+  /* What the page needs of a hedge opened on ``day``: the Monday of its week,
+     the ISO week, the month the mean basis is read at, the campaign and the
+     Monday of the week of the purchase, the horizon later. */
+  function opening(parameters, day) {
+    const time = parseDay(day);
+    const monday = time - weekday(time) * DAY;
+    const week = isoWeek(monday);
+    return {semana: formatDay(monday), semana_iso: week,
+            mes: new Date(monday + WEDNESDAY * DAY).getUTCMonth() + 1,
+            campana: campaignOf(parameters, week),
+            semana_compra: formatDay(monday + parameters.horizonte_semanas * WEEK)};
+  }
+
+  function rollWeek(year, month) {
+    const dayBefore = Date.UTC(year, month - 1, 1) - DAY;
+    const nominal = dayBefore - ((weekday(dayBefore) - WEDNESDAY + 7) % 7) * DAY;
+    return nominal - WEDNESDAY * DAY;
+  }
+
+  /* The contract whose future F the user types for a hedge opened in the week
+     of ``monday``, as YYYY-MM: the first one that still trades in the week of
+     the purchase, that is, whose roll week comes after it (rule 3 of
+     comun.descriptiva), and not the nearest one the exchange shows. */
+  function survivingContract(instrument, monday, horizon) {
+    const months = DELIVERY_MONTHS[instrument];
+    if (!months) {
+      throw new Error("the page knows the delivery months of "
+                      + `${Object.keys(DELIVERY_MONTHS).join(" and ")}, got ${instrument}`);
+    }
+    const start = parseDay(monday);
+    if (weekday(start) !== 0) throw new Error(`the week is given by its Monday, got ${monday}`);
+    const end = start + horizon * WEEK;
+    for (let year = new Date(start).getUTCFullYear(); ; year++) {
+      for (const month of months) {
+        if (rollWeek(year, month) > end) return `${year}-${String(month).padStart(2, "0")}`;
+      }
+    }
+  }
+
+  function wholeLots(tonnes, lot) {
+    if (!(lot > 0)) throw new Error(`a lot must have a positive number of tonnes, got ${lot}`);
+    return Math.max(Math.floor(tonnes / lot + 0.5), 0);
+  }
+
+  /* The contracts a herd buying ``tonnes`` holds to hedge the ratio ``b`` in
+     whole lots, and the ratio it holds (rule 5 of comun.calculadora). */
+  function heldRatio(tonnes, b, lot) {
+    if (!(tonnes > 0)) throw new Error(`the tonnes bought must be positive, got ${tonnes}`);
+    const contracts = wholeLots(b * tonnes, lot);
+    return [contracts, contracts * lot / tonnes];
+  }
+
+  function interpolate(b, grid, values) {
+    // numpy.interp, step by step, so that the two agree to the last bit.
+    const last = grid.length - 1;
+    if (b === grid[last]) return values[last];
+    let j = 0;
+    while (j < last - 1 && grid[j + 1] <= b) j++;
+    const slope = (values[j + 1] - values[j]) / (grid[j + 1] - grid[j]);
+    return slope * (b - grid[j]) + values[j];
+  }
+
+  /* The quantiles at the ratio ``b``, interpolated linearly in b between the
+     rows of ``table``, one per ratio of ``ratios`` (rule 4). */
+  function quantilesAt(table, b, ratios) {
+    const last = ratios.length - 1;
+    if (!(ratios[0] <= b && b <= ratios[last])) {
+      throw new Error(`the ratio must lie in [${ratios[0]}, ${ratios[last]}], got ${b}`);
+    }
+    return table[0].map((_, column) => interpolate(b, ratios, table.map((row) => row[column])));
+  }
+
+  /* comun.calculadora.estimate, with the same arguments and the same answer:
+     the centre of the cost per tonne at the purchase and the cost at each
+     quantile, for the ratio ``b`` held in whole lots when ``tonnes`` is given
+     and with the premium variant when ``withPremium``. */
+  function estimate(parameters, instrument, campaign, S, F, month, b = 0.75, tonnes = null,
+                    withPremium = false) {
+    if (!(Number.isInteger(month) && month >= 1 && month <= 12)) {
+      throw new Error(`the month must be 1 to 12, got ${month}`);
+    }
+    const entry = parameters.instrumentos[instrument];
+    if (!entry) throw new Error(`the parameters have no instrument ${instrument}`);
+    const own = entry.campanas[campaign];
+    if (!own) throw new Error(`the parameters have no campaign ${campaign}`);
+    const ratios = parameters.ratios;
+    let contracts = null;
+    let held = b;
+    if (tonnes !== null) [contracts, held] = heldRatio(tonnes, b, entry.lote_t);
+    const table = ratios.map((r) => own.cuantiles[String(r)]);
+    const quantiles = quantilesAt(table, held, ratios);
+    let centre = S + own.a + own.g * (S - F - entry.base_media_mes[String(month)]);
+    let premium = 0;
+    if (withPremium) premium = -held * F * entry.prima.cambio_relativo_esperado;
+    centre += premium;
+    const cost = {};
+    parameters.probabilidades_cuantiles.forEach((p, i) => {
+      cost[String(p)] = centre + quantiles[i];
+    });
+    return {instrumento: instrument, campana: campaign, b_pedido: b, b_efectivo: held,
+            contratos: contracts, centro_eur_t: centre, prima_eur_t: premium, coste_eur_t: cost};
+  }
+
+  /* The number a person types in a Spanish page, NaN if the text is not one.
+     The decimal separator is the comma or the point, and when both appear the
+     last one is. A point alone separates thousands only when the text reads
+     like 1.414 or 12.500, since 1.41 or 0.414 can only be decimals. */
+  function parseNumber(text) {
+    let clean = String(text).replace(/\s/g, "");
+    const comma = clean.lastIndexOf(",");
+    const point = clean.lastIndexOf(".");
+    if (comma >= 0 && point >= 0) {
+      clean = clean.split(comma > point ? "." : ",").join("").replace(",", ".");
+    } else if (comma >= 0) {
+      clean = clean.replace(",", ".");
+    } else if (/^[+-]?[1-9]\d{0,2}(\.\d{3})+$/.test(clean)) {
+      clean = clean.split(".").join("");
+    }
+    return /^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(clean) ? Number(clean) : NaN;
+  }
+
+  return {opening, survivingContract, heldRatio, quantilesAt, estimate, parseNumber};
+})();
+
+if (typeof module === "object" && module.exports) module.exports = motor;
+
+</script>
+<script>
+/* The interface of the calculator page: reads what the user types, asks
+   motor.js for the estimates and shows them, the ranges of a campaign next to
+   those of any week, as Section 7 of the note promises. Nothing typed leaves
+   the page, and nothing is kept once it is closed. */
+"use strict";
+
+(() => {
+  const parameters = JSON.parse(document.getElementById("parametros").textContent);
+  const ANY_WEEK = Object.keys(parameters.campanas)
+    .find((campaign) => parameters.campanas[campaign].semanas_iso_apertura === null);
+  const HORIZON = parameters.horizonte_semanas;
+  const RATIOS = parameters.ratios;
+  const HIGHEST_RATIO = RATIOS[RATIOS.length - 1];
+  const PURCHASES_PER_YEAR = 2;
+  const OFFERED = ["EBM", "EMA"];
+  const NAMES = {EBM: "trigo de Euronext", EMA: "maíz de Euronext"};
+  const SEASONS = {otono: "otoño", primavera: "primavera"};
+  const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+                  "septiembre", "octubre", "noviembre", "diciembre"];
+  // The colour and the line of each instrument in the figures of the note,
+  // and black for the feed bought unhedged.
+  const SERIES = {EBM: {colour: "#008000", dash: null}, EMA: {colour: "blue", dash: "6 2 1.5 2"}};
+  const UNHEDGED = {colour: "black", dash: null};
+  const SVG = "http://www.w3.org/2000/svg";
+
+  const byId = (id) => document.getElementById(id);
+
+  /* ``x`` as a Spanish page writes it: decimal comma, a point between
+     thousands from four figures on, as the note does (1.414 kg), and the
+     minus sign of the note. */
+  function format(x, decimals = 0) {
+    const fixed = Math.abs(x).toFixed(decimals);
+    const [whole, fraction] = fixed.split(".");
+    const grouped = whole.length > 3 ? whole.replace(/\B(?=(\d{3})+$)/g, ".") : whole;
+    const sign = x < 0 && Number(fixed) !== 0 ? "−" : "";
+    return sign + grouped + (fraction ? `,${fraction}` : "");
+  }
+
+  function signed(x, decimals = 0) {
+    const shown = format(x, decimals);
+    return x > 0 && Number(x.toFixed(decimals)) !== 0 ? `+${shown}` : shown;
+  }
+
+  function percent(ratio) {
+    return `${format(100 * ratio)} %`;
+  }
+
+  function term(x, decimals) {
+    return `${x < 0 ? "−" : "+"} ${format(Math.abs(x), decimals)}`;
+  }
+
+  function longDate(day) {
+    const [year, month, date] = day.split("-").map(Number);
+    return `${date} de ${MONTHS[month - 1]} de ${year}`;
+  }
+
+  function monthYear(day) {
+    const [year, month] = day.split("-").map(Number);
+    return `${MONTHS[month - 1]} de ${year}`;
+  }
+
+  function weeksOf(campaign) {
+    const [first, last] = parameters.campanas[campaign].semanas_iso_apertura;
+    return `${first} a ${last}`;
+  }
+
+  function element(tag, text, attributes = {}) {
+    const node = document.createElement(tag);
+    if (text !== null && text !== undefined) node.textContent = text;
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return node;
+  }
+
+  function svgElement(tag, attributes, text) {
+    const node = document.createElementNS(SVG, tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function line(x1, y1, x2, y2, look = {}) {
+    return svgElement("line", {x1, y1, x2, y2, stroke: "black", "stroke-width": 1, ...look});
+  }
+
+  function niceStep(span, count) {
+    const raw = span / count;
+    const magnitude = 10 ** Math.floor(Math.log10(raw));
+    const multiple = [1, 2, 2.5, 5, 10].find((m) => raw / magnitude <= m);
+    return multiple * magnitude;
+  }
+
+  /* The ranges of ``rows`` (a label, a colour, a dash and the costs by
+     quantile) as boxes from the quantile 10 to the 90 with whiskers to the 5
+     and the 95, and the centre as a dashed line, ``width`` pixels wide. The
+     caption under it, and not the figure, says what each mark is. */
+  function rangeChart(rows, centre, unit, width) {
+    const left = 84;
+    const right = 10;
+    const top = 6;
+    const rowHeight = 32;
+    const plotBottom = top + rowHeight * rows.length;
+    const height = plotBottom + 38;
+    const span = width - left - right;
+    const values = rows.flatMap((row) => [row.cost["5"], row.cost["95"]]).concat(centre);
+    const lowest = Math.min(...values);
+    const highest = Math.max(...values);
+    const step = niceStep(highest - lowest || 1, Math.max(2, Math.floor(span / 70)));
+    const low = Math.floor(lowest / step) * step;
+    const high = Math.ceil(highest / step) * step;
+    const x = (value) => left + (value - low) / (high - low) * span;
+    const chart = svgElement("svg", {class: "grafico", width, height,
+                                     viewBox: `0 0 ${width} ${height}`, role: "img",
+                                     "aria-label": `Rangos del coste del pienso, en ${unit.label}`});
+    chart.append(svgElement("rect", {x: left, y: top, width: span, height: plotBottom - top,
+                                     fill: "none", stroke: "black", "stroke-width": 1}));
+    const decimals = Number.isInteger(step) ? 0 : 1;
+    for (let k = 0; k <= Math.round((high - low) / step); k++) {
+      const at = x(low + k * step);
+      chart.append(line(at, plotBottom, at, plotBottom - 5), line(at, top, at, top + 5),
+                   svgElement("text", {x: at, y: plotBottom + 15, "text-anchor": "middle"},
+                              format(low + k * step, decimals)));
+    }
+    chart.append(svgElement("text", {x: left + span / 2, y: plotBottom + 32, "text-anchor": "middle"},
+                            unit.label));
+    rows.forEach((row, i) => {
+      const y = top + rowHeight * (i + 0.5);
+      const look = {stroke: row.colour, "stroke-width": 1.2};
+      chart.append(line(left, y, left + 5, y), line(left + span, y, left + span - 5, y),
+                   svgElement("text", {x: left - 8, y: y + 4, "text-anchor": "end"}, row.label),
+                   line(x(row.cost["5"]), y, x(row.cost["95"]), y,
+                        row.dash ? {...look, "stroke-dasharray": row.dash} : look),
+                   line(x(row.cost["5"]), y - 5, x(row.cost["5"]), y + 5, look),
+                   line(x(row.cost["95"]), y - 5, x(row.cost["95"]), y + 5, look),
+                   svgElement("rect", {x: x(row.cost["10"]), y: y - 7, height: 14,
+                                       width: x(row.cost["90"]) - x(row.cost["10"]),
+                                       fill: "white", ...look}));
+    });
+    // The centre goes over the boxes, which would hide it.
+    chart.append(line(x(centre), top, x(centre), plotBottom, {"stroke-dasharray": "4 3"}));
+    return chart;
+  }
+
+  function rangeTable(unhedged, covered, unit) {
+    const table = element("table");
+    const head = element("tr");
+    head.append(element("th", `En ${unit.label}`, {scope: "col"}),
+                element("th", "Sin cubrir", {scope: "col"}));
+    if (covered) head.append(element("th", `Cubriendo el ${percent(covered.b_efectivo)}`, {scope: "col"}));
+    const body = element("tbody");
+    for (const [label, low, high] of [["8 de cada 10 veces, entre", "10", "90"],
+                                      ["9 de cada 10 veces, entre", "5", "95"]]) {
+      const row = element("tr");
+      row.append(element("th", label, {scope: "row"}));
+      for (const shown of [unhedged, covered].filter(Boolean)) {
+        row.append(element("td", `${format(shown.coste_eur_t[low] * unit.factor)} y `
+                                 + `${format(shown.coste_eur_t[high] * unit.factor)}`));
+      }
+      body.append(row);
+    }
+    const thead = element("thead");
+    thead.append(head);
+    table.append(thead, body);
+    return table;
+  }
+
+  function panel(instrument, campaign, month, prices, unhedged, covered, unit, width) {
+    const entry = parameters.instrumentos[instrument];
+    const own = entry.campanas[campaign];
+    const meanBasis = entry.base_media_mes[String(month)];
+    const [S, F] = prices;
+    const centre = unhedged.centro_eur_t;
+    const section = element("section", null, {class: "panel"});
+    const opened = campaign === ANY_WEEK ? "cualquier semana" : `en las semanas ${weeksOf(campaign)}`;
+    section.append(
+      element("h3", campaign === ANY_WEEK ? "Con las coberturas de cualquier semana"
+                                          : `Con las coberturas de la compra de ${SEASONS[campaign]}`),
+      element("p", `${format(own.n)} coberturas de ${HORIZON} semanas abiertas ${opened}, de `
+                   + `${monthYear(own.primera_apertura)} a ${monthYear(own.ultima_apertura)}, `
+                   + "una por semana de apertura (se solapan).", {class: "muestra"}),
+      element("p", `Centro: ${format(centre * unit.factor, unit.decimals)} ${unit.label}`
+                   + (covered ? ", el mismo sin cubrir y cubriendo." : "."), {class: "centro"}),
+      element("p", "Sale del pienso de hoy más a, más g por lo que la base de hoy se aparta de su "
+                   + `media de ${MONTHS[month - 1]}: ${format(S, 1)} ${term(own.a, 3)} `
+                   + `${term(own.g, 3)} × (${format(S - F, 1)} − ${format(meanBasis, 1)}) = `
+                   + `${format(centre, 1)} €/t.`, {class: "detalle"}),
+      rangeTable(unhedged, covered, unit));
+    const rows = [{label: "Sin cubrir", ...UNHEDGED, cost: unhedged.coste_eur_t}];
+    if (covered) rows.push({label: "Cubriendo", ...SERIES[instrument], cost: covered.coste_eur_t});
+    const scaled = rows.map((row) => ({...row, cost: Object.fromEntries(
+      Object.entries(row.cost).map(([p, cost]) => [p, cost * unit.factor]))}));
+    section.append(rangeChart(scaled, centre * unit.factor, unit, width),
+                   element("p", "Cajas, 8 de cada 10 veces; bigotes, 9 de cada 10; línea "
+                                + "discontinua, el centro.", {class: "pie"}));
+    if (campaign !== ANY_WEEK) {
+      section.append(element("p", "Fuera de muestra, en las coberturas abiertas desde 2024, los "
+                                  + "rangos de campaña se quedaron cortos más a menudo que los de "
+                                  + "cualquier semana: léelos juntos.", {class: "detalle"}));
+    }
+    return section;
+  }
+
+  function summary(opened, tonnes, b, lot, contracts, held, hedged) {
+    const purchase = `Compras ${format(tonnes, 1)} t de pienso la semana del `
+                     + `${longDate(opened.semana_compra)}.`;
+    if (b === 0) return `${purchase} No cubres nada, así que solo sale el rango sin cubrir.`;
+    if (!hedged) return purchase;
+    return `${purchase} Cubrir el ${percent(b)} son ${format(b * tonnes, 1)} t, que en contratos `
+           + `enteros de ${format(lot)} t ${contracts === 1 ? "es uno" : `son ${contracts}`} `
+           + `(${format(contracts * lot)} t): cubres el ${percent(held)} de la compra.`;
+  }
+
+  function warnings(tonnes, b, lot, contracts, held) {
+    if (b > 0 && contracts === 0) {
+      return [`Cubrir el ${percent(b)} de ${format(tonnes, 1)} t son ${format(b * tonnes, 1)} t, `
+              + `menos de medio contrato de ${format(lot)} t, así que en contratos enteros no cubres `
+              + "nada: solo sale el rango sin cubrir."];
+    }
+    if (held > HIGHEST_RATIO) {
+      return [`En contratos enteros cubrirías el ${percent(held)} de la compra, más del `
+              + `${percent(HIGHEST_RATIO)} que llega a medir la calculadora, así que solo sale el `
+              + "rango sin cubrir."];
+    }
+    if (held > 1) {
+      return [`Con ${contracts} contrato${contracts === 1 ? "" : "s"} cubres el ${percent(held)}: `
+              + "más toneladas de futuros que de pienso, y lo que sobra no cubre nada, gana o "
+              + "pierde con el futuro."];
+    }
+    return [];
+  }
+
+  function showOpening(instrument, opened) {
+    if (opened === null) {
+      byId("apertura-ayuda").textContent = "Elige el día en que abres la cobertura.";
+      byId("campana-ayuda").textContent = "";
+      byId("futuro-ayuda").textContent = "";
+      return;
+    }
+    byId("apertura-ayuda").textContent = `Semana ISO ${opened.semana_iso}, la del lunes `
+      + `${longDate(opened.semana)}. Compras el pienso ${HORIZON} semanas después, la semana del `
+      + `${longDate(opened.semana_compra)}.`;
+    const seasons = Object.keys(SEASONS).map((c) => `${weeksOf(c)} para la compra de ${SEASONS[c]}`);
+    byId("campana-ayuda").textContent = opened.campana === ANY_WEEK
+      ? `Esa semana no cae en ninguna campaña (semanas ${seasons.join(" y ")}), así que se usan `
+        + "las coberturas de cualquier semana."
+      : `Es una apertura de la campaña de la compra de ${SEASONS[opened.campana]} (semanas `
+        + `${weeksOf(opened.campana)}): verás sus rangos junto a los de cualquier semana.`;
+    const contract = motor.survivingContract(instrument, opened.semana, HORIZON);
+    byId("futuro-ayuda").textContent = `El del contrato ${instrument} de ${monthYear(contract)} `
+      + `(${NAMES[instrument]}) el día en que abres la cobertura: es el primero que seguirá `
+      + "cotizando la semana en que compres el pienso, no el más cercano que enseña la pantalla.";
+  }
+
+  /* The price typed in the field ``id``, or null. An empty field is not an
+     error yet, only a price the user has not typed. */
+  function readPrice(id) {
+    const field = byId(id);
+    const typed = field.value.trim();
+    const price = motor.parseNumber(typed);
+    const wrong = typed !== "" && !(price > 0);
+    field.setAttribute("aria-invalid", String(wrong));
+    byId(`${id}-error`).hidden = !wrong;
+    byId(`${id}-error`).textContent = wrong ? "Escribe un número mayor que cero, en euros por tonelada." : "";
+    return price > 0 ? price : null;
+  }
+
+  function update() {
+    const instrument = document.querySelector('input[name="instrumento"]:checked').value;
+    const b = Number(byId("ratio").value) / 100;
+    byId("ratio-valor").textContent = percent(b);
+
+    let opened = null;
+    try {
+      opened = motor.opening(parameters, byId("apertura").value);
+    } catch (error) {
+      opened = null;
+    }
+    showOpening(instrument, opened);
+
+    const cows = motor.parseNumber(byId("vacas").value);
+    const kilos = motor.parseNumber(byId("kilos").value);
+    const herd = cows > 0 && kilos > 0;
+    byId("vacas").setAttribute("aria-invalid", String(!(cows > 0)));
+    byId("kilos").setAttribute("aria-invalid", String(!(kilos > 0)));
+    const tonnes = herd ? cows * kilos / (1000 * PURCHASES_PER_YEAR) : null;
+    byId("compra-ayuda").textContent = herd
+      ? `Cada compra, una de las dos del año: ${format(tonnes, 1)} t de pienso.`
+      : "Escribe el número de vacas y los kilos por vaca y año, mayores que cero.";
+    byId("compra-ayuda").classList.toggle("error", !herd);
+
+    const S = readPrice("pienso");
+    const F = readPrice("futuro");
+    let missing = null;
+    if (opened === null) missing = "Elige el día en que abres la cobertura para ver el rango.";
+    else if (!herd) missing = "Escribe las vacas y los kilos por vaca y año para ver el rango.";
+    else if (S === null || F === null) missing = "Escribe el precio del pienso y el del futuro para ver el rango.";
+    byId("resultados-vacio").textContent = missing ?? "";
+    byId("resultados-vacio").hidden = missing === null;
+    byId("resultados-contenido").hidden = missing !== null;
+    if (missing === null) showResults(instrument, opened, tonnes, kilos, b, [S, F]);
+  }
+
+  function showResults(instrument, opened, tonnes, kilos, b, prices) {
+    const lot = parameters.instrumentos[instrument].lote_t;
+    const [contracts, held] = motor.heldRatio(tonnes, b, lot);
+    const hedged = contracts > 0 && held <= HIGHEST_RATIO;
+    byId("resumen").textContent = summary(opened, tonnes, b, lot, contracts, held, hedged);
+    byId("avisos").replaceChildren(...warnings(tonnes, b, lot, contracts, held)
+      .map((text) => element("li", text)));
+    const perCow = document.querySelector('input[name="unidad"]:checked').value === "vaca";
+    const unit = perCow ? {factor: kilos / 1000, label: "€ por vaca y año", decimals: 0}
+                        : {factor: 1, label: "€/t", decimals: 1};
+    const panels = byId("paneles");
+    // Emptied first, so that the charts take the width of the column alone.
+    panels.replaceChildren();
+    const width = Math.max(280, Math.min(640, panels.clientWidth));
+    const campaigns = opened.campana === ANY_WEEK ? [ANY_WEEK] : [opened.campana, ANY_WEEK];
+    for (const campaign of campaigns) {
+      const unhedged = motor.estimate(parameters, instrument, campaign, ...prices, opened.mes, 0);
+      const covered = hedged
+        ? motor.estimate(parameters, instrument, campaign, ...prices, opened.mes, b, tonnes) : null;
+      panels.append(panel(instrument, campaign, opened.mes, prices, unhedged, covered, unit, width));
+    }
+  }
+
+  /* The parameters behind the page, for whoever wants to check them against
+     Table 5 of the note, whose rows are those of any week. */
+  function parameterTables() {
+    const quantile = (own, b, p) => own.cuantiles[String(b)][parameters.probabilidades_cuantiles.indexOf(p)];
+    const interval = (own, name, decimals) => `${format(own[name], decimals)} `
+      + `[${format(own[`${name}_inf`], decimals)}; ${format(own[`${name}_sup`], decimals)}]`;
+    const regression = element("table", null, {class: "parametros"});
+    const head = element("tr");
+    for (const title of ["Futuro", "Campaña", "n", "a", "h", "g", "E", "Sin cubrir, 10 a 90 %",
+                         "b = 0,75, 10 a 90 %"]) {
+      head.append(element("th", title, {scope: "col"}));
+    }
+    const thead = element("thead");
+    thead.append(head);
+    const body = element("tbody");
+    for (const instrument of OFFERED) {
+      for (const campaign of [ANY_WEEK, ...Object.keys(SEASONS)]) {
+        const own = parameters.instrumentos[instrument].campanas[campaign];
+        const row = element("tr");
+        row.append(element("th", instrument, {scope: "row"}),
+                   element("td", campaign === ANY_WEEK ? "cualquier semana" : `compra de ${SEASONS[campaign]}`),
+                   element("td", format(own.n)), element("td", interval(own, "a", 1)),
+                   element("td", interval(own, "h", 2)), element("td", interval(own, "g", 2)),
+                   element("td", format(own.E, 2)),
+                   element("td", `${signed(quantile(own, 0, 10))} a ${signed(quantile(own, 0, 90))}`),
+                   element("td", `${signed(quantile(own, 0.75, 10))} a ${signed(quantile(own, 0.75, 90))}`));
+        body.append(row);
+      }
+    }
+    regression.append(thead, body);
+
+    const basis = element("table", null, {class: "parametros"});
+    const basisHead = element("tr");
+    basisHead.append(element("th", "Mes de apertura", {scope: "col"}),
+                     ...OFFERED.map((instrument) => element("th", instrument, {scope: "col"})));
+    const basisThead = element("thead");
+    basisThead.append(basisHead);
+    const basisBody = element("tbody");
+    MONTHS.forEach((name, i) => {
+      const row = element("tr");
+      row.append(element("th", name, {scope: "row"}), ...OFFERED.map((instrument) => element(
+        "td", format(parameters.instrumentos[instrument].base_media_mes[String(i + 1)], 1))));
+      basisBody.append(row);
+    });
+    basis.append(basisThead, basisBody);
+
+    const scrolled = (table) => {
+      const box = element("div", null, {class: "desplazable"});
+      box.append(table);
+      return box;
+    };
+    byId("parametros-tablas").append(
+      element("p", "Coeficientes de la ecuación (4) de la nota, con su intervalo bootstrap del 95 %, "
+                   + "y cuantiles 10 y 90 del coste menos su centro, en €/t, sin cubrir y con 0,75 de "
+                   + "ratio. Las filas de cualquier semana son las de la tabla 5 de la nota.",
+              {class: "detalle"}),
+      scrolled(regression),
+      element("p", "Base media (el pienso menos el futuro que sobrevive) por mes de apertura, en €/t, "
+                   + "de la que se aparta la base de hoy.", {class: "detalle"}),
+      scrolled(basis));
+  }
+
+  function setUpWarning() {
+    const dialog = byId("advertencia");
+    const modal = typeof dialog.showModal === "function";
+    if (modal) {
+      dialog.close();
+      dialog.showModal();
+    }
+    byId("ver-advertencia").addEventListener("click", () => {
+      if (modal) dialog.showModal();
+      else dialog.setAttribute("open", "");
+    });
+    // Without <dialog>, a form of method dialog closes nothing, so the button
+    // closes the warning by hand.
+    byId("entendido").addEventListener("click", (event) => {
+      if (!modal) {
+        event.preventDefault();
+        dialog.removeAttribute("open");
+      }
+    });
+  }
+
+  function today() {
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+
+  byId("apertura").value = today();
+  for (const field of document.querySelectorAll("#entradas input, #resultados input")) {
+    field.addEventListener("input", update);
+    field.addEventListener("change", update);
+  }
+  for (const button of document.querySelectorAll("[data-kilos]")) {
+    button.addEventListener("click", () => {
+      byId("kilos").value = button.dataset.kilos;
+      update();
+    });
+  }
+  let pending = 0;
+  window.addEventListener("resize", () => {
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(update);
+  });
+  parameterTables();
+  setUpWarning();
+  update();
+})();
+
+</script>
+</body>
+</html>

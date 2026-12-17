@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Compensa cubrir el pienso del vacuno de carne con futuros?</title>
+<meta name="description" content="Nota de la serie Quant y campo, n.º 1. Roberto Cepeda Rocandio, enero de 2027.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../estilo.css">
+</head>
+<body>
+<nav><a href="../../">Roberto Cepeda Rocandio</a></nav>
+<main>
+  <h1>¿Compensa cubrir el pienso del vacuno de carne con futuros?</h1>
+  <p>Nota de la serie Quant y campo, n.º 1. Roberto Cepeda Rocandio, enero de 2027. [PDF] · DOI [Zenodo] · [MPRA] · [Repositorio] · [Calculadora]</p>
+  <p>Una versión corta en español está en evaluación en el XVI Congreso de Economía Agroalimentaria (AEEA, Valencia, junio de 2027).</p>
+
+  <h2>En cuatro frases</h2>
+  <p>Una explotación de vacuno de carne extensivo compra pienso dos veces al año y no puede elegir el momento: las vacas comen en invierno al precio que haya y los terneros, si se ceban en casa, todo el año. Sobre el pienso español no cotiza ningún futuro, pero sobre sus ingredientes sí, así que la pregunta es si, entre 2016 y 2026, a una explotación de cien vacas le habría compensado comprar futuros de esos cereales seis meses antes de cada compra y venderlos el día de comprar. Cubrir tres cuartas partes de cada compra con el trigo de Euronext habría quitado el 78 % de la incertidumbre sobre lo que se iba a pagar respecto al precio del día de abrir la cobertura, sin abaratar el pienso y sin proteger del nivel de precios de un año a otro. Y el lote decide quién puede hacerlo: desde unas cien vacas si se ceban los terneros, desde unas 250 si solo se tienen vacas.</p>
+
+  <h2>Lo que la cobertura cambia</h2>
+  <figure><a href="fig16_rangos.png"><img src="fig16_rangos.png" width="2007" height="870" alt="Dos gráficos de distribución empírica del coste de la campaña respecto a su centro, en euros por tonelada, para compras de otoño y de primavera; la curva sin cobertura es mucho más ancha y con cola derecha larga en primavera, la curva cubierta con trigo de Euronext al 75 % es estrecha y simétrica."></a></figure>
+  <p>En los años estudiados, en las compras de primavera sin cubrir, ocho de cada diez veces el coste cayó entre 47 euros por tonelada por debajo y 110 por encima de lo previsto al abrir; cubiertas, entre 24 por debajo y 19 por encima. En las compras de otoño, que no tienen un 2022 en la muestra, la cobertura sigue partiendo el rango por la mitad. Lo que corta es el año en que el pienso sube un tercio en seis meses.</p>
+  <p>Son rangos de lo que pasó, y conviene leerlos con su margen. Reajustado todo con los datos hasta 2023, el coste de las ventanas de 2024 a 2026 cayó dentro del rango calculado para cualquier semana de apertura el 92 % de las veces con el trigo, y dentro del rango de campaña, que descansa en menos datos, el 67 %. Por eso conviene mirar los dos, y la calculadora lo advierte.</p>
+
+  <h2>Lo que no cambia</h2>
+  <p>No abarata el pienso: la diferencia media entre cubrir y no cubrir fue de 4 euros por tonelada a favor de cubrir, con un intervalo de −20 a +13, y cubrir salió más caro dos de los siete años. Tampoco protege del nivel de precios de un año a otro, porque una cobertura abierta en noviembre fija el precio de noviembre, y en 2022 el pienso ya estaba caro en noviembre de 2021. Los costes de comisiones y garantías son de medio euro por tonelada, menos de un euro por vaca y año.</p>
+
+  <h2>Quién puede hacerlo</h2>
+  <figure><a href="fig12_lotes.png"><img src="fig12_lotes.png" width="2007" height="870" alt="Dos gráficos de reducción de la varianza frente al número de vacas, de 0 a 2.000, para trigo y maíz de Euronext y maíz de Chicago; en el escenario de solo vacas las curvas de Euronext arrancan hacia las 170 vacas y la de Chicago hacia las 320; en el escenario con cebo de terneros, hacia las 50 y las 130."></a></figure>
+  <p>Un contrato de Euronext son 50 toneladas. Una explotación que ceba sus terneros obtiene el efecto completo desde unas cien vacas; una que solo tiene vacas, desde unas 250; por debajo, la posición se redondea a nada. Con los contratos de Chicago esas cifras se doblan o más. Tres cosas más que conviene saber antes de pensarlo: el futuro que hay que comprar es el que siga cotizando el día de la compra del pienso, no el más cercano que muestra la pantalla; conviene Euronext antes que Chicago, y no por el dólar, que es mejor no cubrir porque el pienso español ya lo lleva dentro; y la harina de soja, que es lo primero que a uno se le ocurre, no cubre el pienso.</p>
+
+  <h2>La calculadora</h2>
+  <p>[Enlace]. Se introducen el precio del pienso y el futuro de hoy, que se leen en la página del Ministerio y en la de Euronext, y devuelve el rango de coste a seis meses con y sin cobertura y para cada ratio. No guarda ningún precio ni ningún dato; todo se calcula en el navegador. En la primera pantalla dice lo mismo que aquí: es un análisis de lo que pasó con precios publicados, hecho por un estudiante de matemáticas, y no un consejo para ninguna explotación.</p>
+  <iframe src="calculadora.html" title="Calculadora de cobertura del pienso" loading="lazy"></iframe>
+
+  <h2>Datos, código y licencias</h2>
+  <p>Todo se calcula con datos públicos sobre una explotación tipo, no sobre ninguna real: el precio semanal del pienso de cebo de terneros del Ministerio de Agricultura y las liquidaciones de los futuros de maíz y harina de soja del CME y de maíz y trigo de Euronext. El repositorio [Repositorio] lleva el código (MIT), las series del Ministerio y del BCE, las tablas derivadas y los parámetros de la calculadora (CC BY 4.0), y un comando que reconstruye todas las tablas y figuras de la nota; las series de mercado no se redistribuyen por sus licencias, y el apéndice A de la nota dice cómo obtenerlas. La nota se publica con licencia CC BY 4.0.</p>
+
+  <h2>Cómo citar</h2>
+  <p>Cepeda Rocandio, R. (2027). Is it worth hedging cattle feed with futures? Zenodo. https://doi.org/[DOI]</p>
+
+  <h2>Qué viene después</h2>
+  <p>La segunda nota de la serie pregunta por el otro lado de la explotación, el precio del ternero, sobre el que tampoco hay futuro en Europa. Las opciones sobre los futuros usados aquí, que permitirían poner un tope al precio del pienso en vez de fijarlo, son el proyecto siguiente.</p>
+  <p>Contacto: [correo]. Comentarios, correcciones y, sobre todo, datos de compras reales de cooperativas o fabricantes dispuestos a repetir el análisis sobre sus series, bienvenidos.</p>
+</main>
+</body>
+</html>

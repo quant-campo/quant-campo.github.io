@@ -69,3 +69,56 @@ a:visited {
     padding-top: 2rem;
   }
 }
+
+/* The page of the note. */
+
+nav {
+  margin-bottom: 2rem;
+}
+
+/* The figures have two panels and the calculator two columns, so both are
+   wider than the text when the screen allows it. */
+figure,
+iframe {
+  display: block;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+figure {
+  width: min(100vw - 2.5rem, 52rem);
+  margin: 1.5rem 0;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The warning of the calculator opens in the middle of its frame, so the frame
+   fits in the window, but it is never shorter than the warning, and the rest
+   of the calculator scrolls inside. */
+iframe {
+  width: min(100vw - 2.5rem, 62rem);
+  height: clamp(33rem, 85vh, 52rem);
+  margin: 1.5rem 0;
+  border: 1px solid #1a1a1a;
+}
+
+/* On a phone the warning is taller than the window. The frame is then tall
+   enough for all of it, since otherwise it opens scrolled down to its button
+   and hides its first lines. */
+@media (max-width: 40rem) {
+  iframe {
+    width: calc(100vw - 1rem);
+    height: 60rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  iframe {
+    height: 71rem;
+  }
+}
