@@ -1,45 +1,41 @@
-/* One style for the whole site. Every font is one the reader already has, and
-   nothing is loaded from outside. */
+/* One style for the whole site: a single column of some 70 characters, the
+   fonts the reader already has and one colour for the links. Nothing is
+   loaded from outside. */
 
 * {
   box-sizing: border-box;
 }
 
 html {
-  color: #1a1a1a;
+  color: #222;
   background: #fff;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 112.5%;
+  font-size: 18px;
   line-height: 1.6;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
 body {
-  margin: 0;
-  padding: 3.5rem 1.25rem 4rem;
-}
-
-main,
-nav {
-  max-width: 38rem;
+  max-width: 34.25rem;
   margin: 0 auto;
+  padding: 5rem 1.25rem 6rem;
 }
 
 h1 {
-  font-size: 1.8rem;
-  line-height: 1.25;
-  margin: 0 0 1rem;
+  font-size: 1.6rem;
+  line-height: 1.3;
+  margin: 0 0 1.25rem;
 }
 
 h2 {
-  font-size: 1.2rem;
-  line-height: 1.3;
-  margin: 2.25rem 0 0.6rem;
+  font-size: 1.15rem;
+  line-height: 1.35;
+  margin: 3rem 0 0.75rem;
 }
 
 p {
-  margin: 0 0 1rem;
+  margin: 0 0 1.1rem;
   overflow-wrap: break-word;
 }
 
@@ -49,46 +45,21 @@ ul {
 }
 
 a {
-  color: #0645ad;
+  color: #1f4e79;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
 }
 
-a:visited {
-  color: #5a3696;
+nav {
+  margin-bottom: 3rem;
 }
 
 .contacto {
-  margin-top: 2.25rem;
-}
-
-@media (max-width: 40rem) {
-  html {
-    font-size: 106.25%;
-  }
-
-  body {
-    padding-top: 2rem;
-  }
-}
-
-/* The page of the note. */
-
-nav {
-  margin-bottom: 2rem;
-}
-
-/* The figures have two panels and the calculator two columns, so both are
-   wider than the text when the screen allows it. */
-figure,
-iframe {
-  display: block;
-  position: relative;
-  left: 50%;
-  transform: translateX(-50%);
+  margin-top: 3rem;
 }
 
 figure {
-  width: min(100vw - 2.5rem, 52rem);
-  margin: 1.5rem 0;
+  margin: 1.75rem 0 2rem;
 }
 
 figure img {
@@ -97,28 +68,36 @@ figure img {
   height: auto;
 }
 
-/* The warning of the calculator opens in the middle of its frame, so the frame
-   fits in the window, but it is never shorter than the warning, and the rest
-   of the calculator scrolls inside. */
+figcaption {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin-top: 0.6rem;
+}
+
+/* The warning of the calculator opens in the middle of its frame. On a wide
+   screen the frame is never shorter than the warning. On a phone it has to fit
+   in the window, even if the warning then scrolls: in a taller frame a swipe
+   moves what is behind the warning, and its button stays out of reach. */
 iframe {
-  width: min(100vw - 2.5rem, 62rem);
-  height: clamp(33rem, 85vh, 52rem);
-  margin: 1.5rem 0;
-  border: 1px solid #1a1a1a;
+  display: block;
+  width: 100%;
+  height: clamp(38rem, 85vh, 46rem);
+  margin: 1.75rem 0 0;
+  border: 1px solid #222;
 }
 
-/* On a phone the warning is taller than the window. The frame is then tall
-   enough for all of it, since otherwise it opens scrolled down to its button
-   and hides its first lines. */
 @media (max-width: 40rem) {
-  iframe {
-    width: calc(100vw - 1rem);
-    height: 60rem;
+  body {
+    padding-top: 2.5rem;
+    padding-bottom: 4rem;
   }
-}
 
-@media (max-width: 22rem) {
+  nav {
+    margin-bottom: 2rem;
+  }
+
   iframe {
-    height: 71rem;
+    height: 85vh;
+    height: 85svh;
   }
 }
