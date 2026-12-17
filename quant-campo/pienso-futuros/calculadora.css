@@ -1,0 +1,365 @@
+/* The style of the calculator: dark grey on white, Arial and thin rules, as
+   the figures and the tables of the note, and the links of the website. No
+   font or image comes from outside.
+
+   Every rule hangs from one of the blocks of the calculator (the warning, the
+   line that brings it back, the band of inputs and results, the notes after
+   it and the line of the commit it comes from), so that the page that holds
+   them keeps its own style everywhere else. Inside the blocks the sizes go in
+   em, which keeps the proportions of the calculator on the base of 0.9rem
+   that the blocks set. */
+
+.advertencia,
+.advertencia *,
+.calculadora-releer,
+.calculadora-releer *,
+.calculadora,
+.calculadora *,
+.calculadora-mas,
+.calculadora-mas * {
+  box-sizing: border-box;
+}
+
+/* An element with the hidden attribute stays hidden whatever display a rule
+   gives it, and the band, for one, is a grid. */
+.advertencia[hidden],
+.calculadora-releer[hidden],
+.calculadora[hidden],
+.calculadora [hidden] {
+  display: none !important;
+}
+
+.advertencia,
+.calculadora-releer,
+.calculadora,
+.calculadora-mas,
+.calculadora-version {
+  color: #222;
+  font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.advertencia h3,
+.calculadora h3 {
+  font-size: 1.2em;
+  margin: 0 0 0.75em;
+}
+
+.calculadora h4 {
+  font-size: 1.05em;
+  margin: 0 0 0.3em;
+}
+
+.advertencia p,
+.calculadora-releer,
+.calculadora p,
+.calculadora-mas p,
+.calculadora-version {
+  margin: 0 0 0.6em;
+}
+
+.advertencia a,
+.calculadora a,
+.calculadora-mas a,
+.calculadora-version a,
+.calculadora-releer button.enlace {
+  color: #1f4e79;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+/* The warning keeps the width it had as a window when the page is wider
+   than the column of a text. */
+.advertencia {
+  max-width: 42em;
+  margin: 1.25em 0;
+  border: 1px solid #222;
+  padding: 1.25em 1.25em 1em;
+}
+
+.advertencia .acciones {
+  margin: 1em 0 0;
+  text-align: right;
+}
+
+/* Only the top margin: the sides belong to the page, which on a wide window
+   takes the band out of the column of the text. */
+.calculadora {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 0.75em;
+}
+
+@media (min-width: 62em) {
+  .calculadora {
+    grid-template-columns: minmax(18rem, 2fr) minmax(24rem, 3fr);
+    align-items: start;
+  }
+}
+
+.calculadora #entradas,
+.calculadora #resultados {
+  border: 1px solid #222;
+  padding: 1em;
+  min-width: 0;
+}
+
+@media (max-width: 40em) {
+  .calculadora #entradas,
+  .calculadora #resultados {
+    padding: 0.8rem 0.75rem;
+  }
+}
+
+.calculadora .campo {
+  margin: 0 0 1.1em;
+}
+
+.calculadora fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.1em;
+  min-width: 0;
+}
+
+.calculadora legend,
+.calculadora .campo > label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 0.3em;
+  padding: 0;
+}
+
+.calculadora label.opcion {
+  display: block;
+  font-weight: normal;
+  padding: 0.15em 0;
+}
+
+.calculadora input[type="text"],
+.calculadora input[type="date"] {
+  display: block;
+  width: 100%;
+  max-width: 15em;
+  font: inherit;
+  padding: 0.4em 0.5em;
+  color: #222;
+  background: #fff;
+  border: 1px solid #222;
+  border-radius: 0;
+}
+
+.calculadora input[aria-invalid="true"] {
+  border-color: #c00;
+  outline: 1px solid #c00;
+}
+
+/* The browser gives a slider a font of its own, and its width would be
+   measured in it. */
+.calculadora input[type="range"] {
+  font-size: inherit;
+  width: 100%;
+  max-width: 24em;
+  margin: 0.2em 0;
+}
+
+.calculadora output {
+  font-weight: bold;
+}
+
+.advertencia button,
+.calculadora-releer button,
+.calculadora button {
+  font: inherit;
+  color: #222;
+  background: #fff;
+  border: 1px solid #222;
+  border-radius: 0;
+  padding: 0.35em 0.7em;
+  cursor: pointer;
+}
+
+.advertencia button:hover,
+.advertencia button:focus-visible,
+.calculadora button:hover,
+.calculadora button:focus-visible {
+  background: #e8e8e8;
+}
+
+.advertencia .acciones button {
+  font-weight: bold;
+  padding: 0.45em 1.2em;
+}
+
+.calculadora-releer button.enlace {
+  border: 0;
+  padding: 0;
+  background: none;
+  text-decoration: underline;
+}
+
+.calculadora .atajos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  margin: 0.45em 0 0.2em;
+}
+
+.calculadora .atajos button {
+  font-size: 0.9em;
+}
+
+.calculadora .ayuda {
+  font-size: 0.9em;
+  margin: 0.3em 0 0;
+}
+
+.calculadora .error {
+  color: #c00;
+}
+
+/* The notice for a browser without JavaScript is in none of the blocks, so
+   its rule hangs from the warning that comes before it. */
+.advertencia ~ noscript .aviso {
+  color: #222;
+  font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  border: 1px solid #222;
+  padding: 0.6em 0.8em;
+}
+
+.calculadora .avisos {
+  margin: 0 0 0.75em;
+  padding: 0;
+  list-style: none;
+}
+
+.calculadora .avisos li {
+  border: 1px solid #c00;
+  padding: 0.5em 0.7em;
+  margin-bottom: 0.4em;
+}
+
+.calculadora .unidades label.opcion {
+  display: inline-block;
+  margin-right: 1em;
+}
+
+.calculadora .panel {
+  border-top: 1px solid #222;
+  margin-top: 1em;
+  padding-top: 0.9em;
+}
+
+.calculadora .muestra,
+.calculadora .detalle,
+.calculadora .pie,
+.calculadora-mas .detalle {
+  font-size: 0.9em;
+}
+
+.calculadora .centro {
+  font-size: 1.05em;
+  margin-bottom: 0.2em;
+}
+
+.calculadora table,
+.calculadora-mas table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.6em 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rules above and below the table and under its head, as the tables of the
+   note, and none between the rows. */
+.calculadora thead tr,
+.calculadora-mas thead tr {
+  border-top: 1px solid #222;
+  border-bottom: 1px solid #222;
+}
+
+.calculadora tbody tr:last-child,
+.calculadora-mas tbody tr:last-child {
+  border-bottom: 1px solid #222;
+}
+
+.calculadora th,
+.calculadora td,
+.calculadora-mas th,
+.calculadora-mas td {
+  text-align: left;
+  padding: 0.3em 0.5em 0.3em 0;
+  vertical-align: top;
+}
+
+.calculadora thead th,
+.calculadora-mas thead th {
+  font-weight: bold;
+}
+
+.calculadora tbody th,
+.calculadora-mas tbody th {
+  font-weight: normal;
+}
+
+.calculadora-mas .parametros {
+  font-size: 0.85em;
+}
+
+.calculadora-mas .parametros td,
+.calculadora-mas .parametros th {
+  white-space: nowrap;
+}
+
+.calculadora-mas .desplazable {
+  overflow-x: auto;
+}
+
+.calculadora .grafico {
+  display: block;
+  margin: 0.4em 0 0.2em;
+}
+
+.calculadora .grafico text {
+  font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
+  font-size: 12px;
+}
+
+.calculadora-mas {
+  margin-top: 1.25em;
+}
+
+.calculadora-mas details {
+  border-top: 1px solid #222;
+  padding: 0.6em 0;
+}
+
+.calculadora-mas details:last-of-type {
+  border-bottom: 1px solid #222;
+}
+
+.calculadora-mas summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.calculadora-mas details > :not(summary) {
+  margin-top: 0.6em;
+}
+
+.calculadora-mas .pie {
+  font-size: 0.85em;
+}
+
+.calculadora-mas details + .pie {
+  margin-top: 1.5em;
+}
+
+/* The line of the commit follows the foot of the calculator, and takes its
+   size. */
+.calculadora-version {
+  font-size: calc(0.85 * 0.9rem);
+}

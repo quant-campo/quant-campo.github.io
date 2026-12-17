@@ -1,3 +1,2 @@
 User-agent: *
 Disallow: /quant-campo/pienso-futuros/nota.pdf
-Disallow: /quant-campo/pienso-futuros/calculadora.html
