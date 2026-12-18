@@ -112,12 +112,8 @@
     <p id="resultados-vacio">Escribe el precio del pienso y el del futuro para ver el rango.</p>
     <div id="resultados-contenido" aria-live="polite" hidden>
       <p id="resumen"></p>
+      <p id="lectura"></p>
       <ul id="avisos" class="avisos"></ul>
-      <fieldset class="unidades">
-        <legend>Ver en</legend>
-        <label class="opcion"><input type="radio" name="unidad" value="tonelada" checked> €/t</label>
-        <label class="opcion"><input type="radio" name="unidad" value="vaca"> € por vaca y año</label>
-      </fieldset>
       <div id="paneles"></div>
     </div>
   </section>
@@ -128,7 +124,7 @@
     <summary>Cómo se calcula</summary>
     <p>La calculadora es la regresión de la sección 7 de la nota, ecuación (4), ajustada sobre las coberturas de 26 semanas abiertas cada semana desde 2018 con el contrato que sobrevive a las 26 semanas: el cambio del pienso en esas semanas se explica por el cambio del futuro y por lo que la base del día de apertura (el pienso menos el futuro) se aparta de su media de ese mes.</p>
     <p>El centro es el pienso de hoy más <i>a</i>, más <i>g</i> por esa desviación de la base. Es el mismo sin cubrir y cubriendo, porque en esos años no hubo un cambio esperado del futuro que se pudiera distinguir de cero (sección 6 de la nota). Lo que cambia al cubrir es el rango: son los cuantiles de lo que el coste se apartó de su centro en esas coberturas, con la parte cubierta que dan los contratos enteros, interpolando entre los ratios de 0 a 1,5 de cuarto en cuarto.</p>
-    <p>Las coberturas de una campaña son las que se abren en sus semanas ISO (de la 16 a la 20 para la compra de otoño, y de la 46 a la 50 para la de primavera), y las de cualquier semana son todas. Las toneladas de cada compra son las vacas por los kilos por vaca y año entre 2.000, porque se compra dos veces al año, y las cifras por vaca y año son las de por tonelada multiplicadas por las toneladas de pienso de una vaca en un año.</p>
+    <p>Las coberturas de una campaña son las que se abren en sus semanas ISO (de la 16 a la 20 para la compra de otoño, y de la 46 a la 50 para la de primavera), y las de cualquier semana son todas. Las toneladas de cada compra son las vacas por los kilos por vaca y año entre 2.000, porque se compra dos veces al año, y las cifras por vaca y año son las de por tonelada multiplicadas por las toneladas de pienso de una vaca en un año. Los euros de la compra son los de por tonelada por sus toneladas; cubriendo, cuentan ya lo que gana o pierde el futuro.</p>
   </details>
   <details>
     <summary>Parámetros de la calculadora</summary>
@@ -1227,32 +1223,41 @@ if (typeof module === "object" && module.exports) module.exports = motor;
 
 </script>
 <script>
-/* The interface of the calculator page: reads what the user types, asks
-   motor.js for the estimates and shows them, the ranges of a campaign next to
-   those of any week, as Section 7 of the note promises. Nothing typed leaves
-   the page, and nothing is kept once it is closed. */
+/* The reading of the results of the calculator page: what the estimates of
+   motor.js come to for the purchase the user describes, and the texts that
+   say it. From the herd it takes the tonnes of each purchase and how whole
+   lots split them into covered and uncovered, puts each cost per tonne of
+   motor.estimate in the three units of the page (€/t, € per cow and year and
+   € of the purchase), and writes the line of the purchase and the lot, the
+   reading of the ranges in one sentence and the texts of each panel. These
+   are pure functions with no page around them, so that
+   tests/test_lectura_js.py runs them under node against the same sums done
+   in Python on comun.calculadora.estimate, and interfaz.js only puts on the
+   page what they return.
+
+   Why are the contracts those of motor.heldRatio, and not a rounding of our
+   own? So that the page rounds to whole lots by one rule, the one behind the
+   estimate. The texts follow the formats of the page: decimal comma, a point
+   between thousands from four figures on, tonnes with one decimal,
+   percentages to the unit and the euros of a purchase to the hundred, since
+   a range of past years says nothing finer than that.
+*/
 "use strict";
 
-(() => {
-  const parameters = JSON.parse(document.getElementById("parametros").textContent);
-  const ANY_WEEK = Object.keys(parameters.campanas)
-    .find((campaign) => parameters.campanas[campaign].semanas_iso_apertura === null);
-  const HORIZON = parameters.horizonte_semanas;
-  const RATIOS = parameters.ratios;
-  const HIGHEST_RATIO = RATIOS[RATIOS.length - 1];
+const lectura = ((motor) => {
   const PURCHASES_PER_YEAR = 2;
-  const OFFERED = ["EBM", "EMA"];
-  const NAMES = {EBM: "trigo de Euronext", EMA: "maíz de Euronext"};
-  const SEASONS = {otono: "otoño", primavera: "primavera"};
   const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
                   "septiembre", "octubre", "noviembre", "diciembre"];
-  // The colour and the line of each instrument in the figures of the note,
-  // and black for the feed bought unhedged.
-  const SERIES = {EBM: {colour: "#008000", dash: null}, EMA: {colour: "blue", dash: "6 2 1.5 2"}};
-  const UNHEDGED = {colour: "black", dash: null};
-  const SVG = "http://www.w3.org/2000/svg";
-
-  const byId = (id) => document.getElementById(id);
+  const SEASONS = {otono: "otoño", primavera: "primavera"};
+  // The grain the reading names the contracts of each future by.
+  const GRAINS = {EBM: "trigo", EMA: "maíz"};
+  // The two ranges of a panel, by the quantiles at their ends.
+  const RANGES = [["8 de cada 10 veces, entre", "10", "90"],
+                  ["9 de cada 10 veces, entre", "5", "95"]];
+  // The rows of each range in the table, with the asterisk of the note that
+  // says what a cost per cow and year is.
+  const UNITS = [["€/t", "eur_t"], ["€ por vaca y año*", "eur_vaca_ano"],
+                 ["€ la compra", "eur_compra"]];
 
   /* ``x`` as a Spanish page writes it: decimal comma, a point between
      thousands from four figures on, as the note does (1.414 kg), and the
@@ -1265,13 +1270,8 @@ if (typeof module === "object" && module.exports) module.exports = motor;
     return sign + grouped + (fraction ? `,${fraction}` : "");
   }
 
-  function signed(x, decimals = 0) {
-    const shown = format(x, decimals);
-    return x > 0 && Number(x.toFixed(decimals)) !== 0 ? `+${shown}` : shown;
-  }
-
   function percent(ratio) {
-    return `${format(100 * ratio)} %`;
+    return `${format(100 * ratio)} %`;
   }
 
   function term(x, decimals) {
@@ -1288,9 +1288,310 @@ if (typeof module === "object" && module.exports) module.exports = motor;
     return `${MONTHS[month - 1]} de ${year}`;
   }
 
-  function weeksOf(campaign) {
+  function weeksOf(parameters, campaign) {
     const [first, last] = parameters.campanas[campaign].semanas_iso_apertura;
     return `${first} a ${last}`;
+  }
+
+  function anyWeekOf(parameters) {
+    return Object.keys(parameters.campanas)
+      .find((campaign) => parameters.campanas[campaign].semanas_iso_apertura === null);
+  }
+
+  function campaignWords(parameters, campaign) {
+    return campaign === anyWeekOf(parameters) ? "cualquier semana"
+                                              : `la compra de ${SEASONS[campaign]}`;
+  }
+
+  /* The tonnes Q of each purchase, one of the two of the year, for ``cows``
+     that eat ``kilos`` of feed a year each. */
+  function purchaseTonnes(cows, kilos) {
+    if (!(cows > 0 && kilos > 0)) {
+      throw new Error(`the cows and the kilos must be positive, got ${cows} and ${kilos}`);
+    }
+    return cows * kilos / (1000 * PURCHASES_PER_YEAR);
+  }
+
+  /* How whole lots of ``lot`` tonnes split a purchase of ``tonnes`` hedged
+     at the ratio ``b``: the tonnes asked for, b·Q, the contracts n and the
+     n·lot tonnes they cover, the ratio held, and the tonnes left uncovered,
+     Q − n·lot. These are the (1 − b)·Q the ratio leaves plus the b·Q − n·lot
+     the lot leaves, and the second is negative when the lot covers more
+     than was asked for. */
+  function lotSplit(tonnes, b, lot) {
+    const [contracts, held] = motor.heldRatio(tonnes, b, lot);
+    const asked = b * tonnes;
+    const covered = contracts * lot;
+    return {pedidas_t: asked, contratos: contracts, cubiertas_t: covered, b_efectivo: held,
+            sin_cubrir_t: tonnes - covered, deja_ratio_t: (1 - b) * tonnes,
+            deja_lote_t: asked - covered};
+  }
+
+  /* A cost of ``perTonne`` €/t in the three units of the page: per tonne,
+     per cow and year, that is, as if the ``kilos`` a cow eats in a year all
+     cost what this purchase costs, and for the ``tonnes`` of the purchase. */
+  function units(perTonne, kilos, tonnes) {
+    return {eur_t: perTonne, eur_vaca_ano: perTonne * (kilos / 1000),
+            eur_compra: perTonne * tonnes};
+  }
+
+  /* ``euros`` to the nearest hundred, halves up, as motor.js rounds to
+     whole lots. */
+  function roundToHundred(euros) {
+    return Math.floor(euros / 100 + 0.5) * 100;
+  }
+
+  /* The figures behind the results of a hedge opened as ``opened`` says
+     (what motor.opening returns), with the feed at S and the future at F
+     €/t in ``prices``, for ``cows`` that eat ``kilos`` of feed a year each,
+     hedged at the ratio ``b``: the tonnes of a purchase, their split in
+     whole lots, whether there is a hedged range, and a panel for the
+     campaign of the opening, when it has one, and another for any week.
+     Each panel holds the two estimates of motor.estimate, unhedged and in
+     whole lots, and their centre and costs at each quantile in the three
+     units. There is no hedged range without a contract, nor past the highest
+     ratio the quantiles reach. */
+  function figures(parameters, instrument, opened, prices, cows, kilos, b) {
+    const [S, F] = prices;
+    const entry = parameters.instrumentos[instrument];
+    if (!entry) throw new Error(`the parameters have no instrument ${instrument}`);
+    const tonnes = purchaseTonnes(cows, kilos);
+    const split = lotSplit(tonnes, b, entry.lote_t);
+    const ratios = parameters.ratios;
+    const hedged = split.contratos > 0 && split.b_efectivo <= ratios[ratios.length - 1];
+    const anyWeek = anyWeekOf(parameters);
+    const campaigns = opened.campana === anyWeek ? [anyWeek] : [opened.campana, anyWeek];
+    const inUnits = (estimate) => Object.fromEntries(Object.entries(estimate.coste_eur_t)
+      .map(([p, cost]) => [p, units(cost, kilos, tonnes)]));
+    const panels = campaigns.map((campaign) => {
+      const unhedged = motor.estimate(parameters, instrument, campaign, S, F, opened.mes, 0);
+      const covered = hedged
+        ? motor.estimate(parameters, instrument, campaign, S, F, opened.mes, b, tonnes) : null;
+      return {campana: campaign, sin_cubrir: unhedged, cubriendo: covered,
+              centro: units(unhedged.centro_eur_t, kilos, tonnes),
+              costes_sin_cubrir: inUnits(unhedged),
+              costes_cubriendo: covered && inUnits(covered)};
+    });
+    return {instrumento: instrument, apertura: opened, pienso_eur_t: S, futuro_eur_t: F,
+            kilos, toneladas: tonnes, lote_t: entry.lote_t, b_pedido: b, lote: split,
+            cubre: hedged, paneles: panels};
+  }
+
+  function contractCount(count) {
+    return `${format(count)} contrato${count === 1 ? "" : "s"}`;
+  }
+
+  /* The line of the purchase and the lot of ``purchase`` (what ``figures``
+     returns): what the whole lots cover, and why the rest is left uncovered,
+     by the ratio, by the lot or by both.
+
+     Why are the tonnes left by the ratio and by the lot not those of
+     ``lotSplit`` rounded each on its own? Because then they would not always
+     add up to the tonnes left, nor agree with the purchase and the tonnes
+     asked for that the line has already shown (with 200 cows of 1.414 kg at
+     75 %, 35,4 and 6,1 for 41,4 t left). So the line works in tenths of a
+     tonne, the precision it shows, and takes each figure from those it has
+     shown before it: the ratio leaves the purchase minus the tonnes asked
+     for, and the lot the tonnes asked for minus those it covers. Every sum
+     in the line adds up, and it never says that 0,0 t are left. */
+  function purchaseLine(purchase) {
+    const {toneladas: tonnes, b_pedido: b, lote_t: lot, lote: split} = purchase;
+    const bought = `Compras ${format(tonnes, 1)} t de pienso la semana del `
+                   + `${longDate(purchase.apertura.semana_compra)}.`;
+    if (b === 0) return `${bought} No cubres nada, así que solo sale el rango sin cubrir.`;
+    const asked = `${bought} Cubrir el ${percent(b)} son ${format(split.pedidas_t, 1)} t`;
+    if (split.contratos === 0) {
+      return `${asked}, menos de medio contrato de ${format(lot)} t: en contratos enteros no `
+             + `cubres nada y quedan las ${format(tonnes, 1)} t sin cubrir.`;
+    }
+    const lots = split.contratos === 1 ? "es 1 contrato" : `son ${contractCount(split.contratos)}`;
+    const held = `${asked}, y en contratos enteros de ${format(lot)} t ${lots}: cubres `
+                 + `${format(split.cubiertas_t)} t, el ${percent(split.b_efectivo)} de la compra.`;
+    // Whole tenths of a tonne, as the line shows them, so that the sums below
+    // are exact.
+    const tenths = (t) => Math.round(Number(t.toFixed(1)) * 10);
+    const shown = (count) => format(count / 10, 1);
+    const bought10 = tenths(tonnes);
+    const asked10 = tenths(split.pedidas_t);
+    const covered10 = tenths(split.cubiertas_t);
+    const left10 = bought10 - covered10;
+    if (left10 <= 0) return held;
+    const left = `${held} Quedan ${shown(left10)} t sin cubrir`;
+    // From a ratio of 100 % on the ratio leaves nothing, so the lot leaves it all.
+    if (b >= 1) return `${left} por el lote.`;
+    const byRatio10 = bought10 - asked10;
+    const byLot10 = asked10 - covered10;
+    if (byLot10 < 0) {
+      return `${left}: las ${shown(byRatio10)} que deja el ${percent(b)}, menos `
+             + `${shown(-byLot10)} que el lote cubre de más.`;
+    }
+    if (byLot10 === 0) return `${left}, las que deja el ${percent(b)}.`;
+    return `${left}: ${shown(byRatio10)} por cubrir el ${percent(b)} y ${shown(byLot10)} por el `
+           + "lote.";
+  }
+
+  /* The ranges of the panels of ``purchase`` in one sentence, in euros of
+     the purchase: the 80 % range of the campaign of the opening first, when
+     it has one, and that of any week after it. The hedged range counts what
+     the futures gain or lose, and the sentence says so, since it could be
+     read as the bill of the feed alone. */
+  function rangesInWords(parameters, purchase) {
+    const grain = GRAINS[purchase.instrumento];
+    if (!grain) {
+      throw new Error(`the page names the grain of ${Object.keys(GRAINS).join(" and ")}, got `
+                      + purchase.instrumento);
+    }
+    const [, low, high] = RANGES[0];
+    const between = (costs) => `entre ${format(roundToHundred(costs[low].eur_compra))} y `
+                               + `${format(roundToHundred(costs[high].eur_compra))} €`;
+    const count = purchase.lote.contratos;
+    const contracts = count === 1 ? "un contrato" : contractCount(count);
+    const [first, ...rest] = purchase.paneles;
+    const own = parameters.instrumentos[purchase.instrumento].campanas[first.campana];
+    let sentence = "Si hasta la compra los precios se mueven como en las "
+                   + `${format(own.n)} coberturas de ${campaignWords(parameters, first.campana)} `
+                   + `de ${own.primera_apertura.slice(0, 4)} a ${own.ultima_apertura.slice(0, 4)}, `
+                   + "8 de cada 10 veces esta compra costaría "
+                   + `${between(first.costes_sin_cubrir)} sin cubrir`;
+    if (purchase.cubre) {
+      sentence += ` y ${between(first.costes_cubriendo)} con ${contracts} de ${grain}, contando `
+                  + "su ganancia o pérdida";
+    }
+    for (const panel of rest) {
+      const other = parameters.instrumentos[purchase.instrumento].campanas[panel.campana];
+      sentence += `; con las ${format(other.n)} de ${campaignWords(parameters, panel.campana)}, `
+                  + `${between(panel.costes_sin_cubrir)} sin cubrir`;
+      if (purchase.cubre) sentence += ` y ${between(panel.costes_cubriendo)} cubriendo`;
+    }
+    return `${sentence}.`;
+  }
+
+  /* What the reader of ``purchase`` should be told apart: that the whole
+     lots go past the highest ratio the calculator measures, or past the
+     purchase. */
+  function warnings(parameters, purchase) {
+    const {contratos: contracts, b_efectivo: held} = purchase.lote;
+    const highest = parameters.ratios[parameters.ratios.length - 1];
+    if (held > highest) {
+      return [`En contratos enteros cubrirías el ${percent(held)} de la compra, más del `
+              + `${percent(highest)} que llega a medir la calculadora, así que solo sale el `
+              + "rango sin cubrir."];
+    }
+    if (held > 1) {
+      return [`Con ${contracts} contrato${contracts === 1 ? "" : "s"} cubres el ${percent(held)}: `
+              + "más toneladas de futuros que de pienso, y lo que sobra no cubre nada, gana o "
+              + "pierde con el futuro."];
+    }
+    return [];
+  }
+
+  /* The texts of one panel of ``purchase``: its title, its sample, the
+     centre in the three units and how it comes out, the table of the ranges
+     with its note, and the caption of the figure, which stays in €/t. */
+  function panelTexts(parameters, purchase, panel) {
+    const entry = parameters.instrumentos[purchase.instrumento];
+    const own = entry.campanas[panel.campana];
+    const month = purchase.apertura.mes;
+    const [S, F] = [purchase.pienso_eur_t, purchase.futuro_eur_t];
+    const centre = panel.centro;
+    const anyWeek = panel.campana === anyWeekOf(parameters);
+    const opened = anyWeek ? "cualquier semana"
+                           : `en las semanas ${weeksOf(parameters, panel.campana)}`;
+    const head = ["Sin cubrir"];
+    if (purchase.cubre) {
+      head.push(`Cubriendo el ${percent(purchase.lote.b_efectivo)} `
+                + `(${contractCount(purchase.lote.contratos)})`);
+    }
+    const inUnit = {eur_t: format, eur_vaca_ano: format,
+                    eur_compra: (euros) => format(roundToHundred(euros))};
+    const columns = [panel.costes_sin_cubrir, panel.costes_cubriendo].filter(Boolean);
+    // The space between the first figure and the "y" does not break, so that
+    // a narrow cell breaks only before the second figure.
+    const blocks = RANGES.map(([title, low, high]) => ({
+      titulo: title,
+      filas: UNITS.map(([label, unit]) => [label, ...columns.map(
+        (costs) => `${inUnit[unit](costs[low][unit])}\u00a0y ${inUnit[unit](costs[high][unit])}`)]),
+    }));
+    // The kilos as the user typed them, with the decimals they have.
+    const decimals = [0, 1, 2].find((d) => Number(purchase.kilos.toFixed(d)) === purchase.kilos);
+    const kilos = format(purchase.kilos, decimals ?? 3);
+    return {
+      titulo: `Con las coberturas de ${campaignWords(parameters, panel.campana)}`,
+      muestra: `${format(own.n)} coberturas de ${parameters.horizonte_semanas} semanas abiertas `
+               + `${opened}, de ${monthYear(own.primera_apertura)} a `
+               + `${monthYear(own.ultima_apertura)}, una por semana de apertura (se solapan).`,
+      centro: `Centro: ${format(centre.eur_t, 1)} €/t (${format(centre.eur_vaca_ano)} € por vaca y `
+              + `año; ${format(roundToHundred(centre.eur_compra))} € esta compra)`
+              + (purchase.cubre ? ", el mismo sin cubrir y cubriendo." : "."),
+      detalle: "Sale del pienso de hoy más a, más g por lo que la base de hoy se aparta de su "
+               + `media de ${MONTHS[month - 1]}: ${format(S, 1)} ${term(own.a, 3)} `
+               + `${term(own.g, 3)} × (${format(S - F, 1)} − `
+               + `${format(entry.base_media_mes[String(month)], 1)}) = `
+               + `${format(panel.sin_cubrir.centro_eur_t, 1)} €/t.`,
+      tabla: {cabecera: head, bloques: blocks,
+              llamada: `* Con los ${kilos} kg de una vaca en un año, como si todo el pienso del `
+                       + "año costara lo de esta compra."},
+      pie: "Cajas, 8 de cada 10 veces; bigotes, 9 de cada 10; línea discontinua, el centro. "
+           + "En €/t.",
+      fuera_de_muestra: anyWeek ? null
+        : "Fuera de muestra, en las coberturas abiertas desde 2024, los rangos de campaña se "
+          + "quedaron cortos más a menudo que los de cualquier semana: léelos juntos.",
+    };
+  }
+
+  /* Everything the results of the page show, ``figures`` with the line of
+     the purchase and the lot, the reading of the ranges, the warnings and
+     the texts of each panel. Only for the futures the page offers, whose
+     grain the reading names. */
+  function results(parameters, instrument, opened, prices, cows, kilos, b) {
+    const purchase = figures(parameters, instrument, opened, prices, cows, kilos, b);
+    return {...purchase, linea: purchaseLine(purchase),
+            lectura: rangesInWords(parameters, purchase), avisos: warnings(parameters, purchase),
+            paneles: purchase.paneles.map((panel) => ({
+              ...panel, textos: panelTexts(parameters, purchase, panel)}))};
+  }
+
+  return {MONTHS, SEASONS, format, percent, longDate, monthYear, weeksOf, purchaseTonnes,
+          lotSplit, units, roundToHundred, figures, results};
+})(typeof module === "object" && module.exports ? require("./motor.js") : motor);
+
+if (typeof module === "object" && module.exports) module.exports = lectura;
+
+</script>
+<script>
+/* The interface of the calculator page: reads what the user types, asks
+   motor.js for the week and the contract of the opening and lectura.js for
+   the results, and shows them, the ranges of a campaign next to those of any
+   week, as Section 7 of the note promises. Every figure the results take
+   from the estimates and every sentence they show come from lectura.js, so
+   that this file does no sum on what the engine returns, and only draws the
+   chart in €/t. Nothing typed leaves the page, and nothing is kept once it
+   is closed. */
+"use strict";
+
+(() => {
+  const parameters = JSON.parse(document.getElementById("parametros").textContent);
+  const {MONTHS, SEASONS, format, percent, longDate, monthYear} = lectura;
+  const ANY_WEEK = Object.keys(parameters.campanas)
+    .find((campaign) => parameters.campanas[campaign].semanas_iso_apertura === null);
+  const HORIZON = parameters.horizonte_semanas;
+  const OFFERED = ["EBM", "EMA"];
+  const NAMES = {EBM: "trigo de Euronext", EMA: "maíz de Euronext"};
+  // The colour and the line of each instrument in the figures of the note,
+  // and black for the feed bought unhedged.
+  const SERIES = {EBM: {colour: "#008000", dash: null}, EMA: {colour: "blue", dash: "6 2 1.5 2"}};
+  const UNHEDGED = {colour: "black", dash: null};
+  const SVG = "http://www.w3.org/2000/svg";
+
+  const byId = (id) => document.getElementById(id);
+
+  function signed(x, decimals = 0) {
+    const shown = format(x, decimals);
+    return x > 0 && Number(x.toFixed(decimals)) !== 0 ? `+${shown}` : shown;
+  }
+
+  function weeksOf(campaign) {
+    return lectura.weeksOf(parameters, campaign);
   }
 
   function element(tag, text, attributes = {}) {
@@ -1318,11 +1619,11 @@ if (typeof module === "object" && module.exports) module.exports = motor;
     return multiple * magnitude;
   }
 
-  /* The ranges of ``rows`` (a label, a colour, a dash and the costs by
-     quantile) as boxes from the quantile 10 to the 90 with whiskers to the 5
-     and the 95, and the centre as a dashed line, ``width`` pixels wide. The
+  /* The ranges of ``rows`` (a label, a colour, a dash and the costs in €/t
+     by quantile) as boxes from the quantile 10 to the 90 with whiskers to the
+     5 and the 95, and the centre as a dashed line, ``width`` pixels wide. The
      caption under it, and not the figure, says what each mark is. */
-  function rangeChart(rows, centre, unit, width) {
+  function rangeChart(rows, centre, width) {
     const left = 84;
     const right = 10;
     const top = 6;
@@ -1339,7 +1640,7 @@ if (typeof module === "object" && module.exports) module.exports = motor;
     const x = (value) => left + (value - low) / (high - low) * span;
     const chart = svgElement("svg", {class: "grafico", width, height,
                                      viewBox: `0 0 ${width} ${height}`, role: "img",
-                                     "aria-label": `Rangos del coste del pienso, en ${unit.label}`});
+                                     "aria-label": "Rangos del coste del pienso, en €/t"});
     chart.append(svgElement("rect", {x: left, y: top, width: span, height: plotBottom - top,
                                      fill: "none", stroke: "black", "stroke-width": 1}));
     const decimals = Number.isInteger(step) ? 0 : 1;
@@ -1350,7 +1651,7 @@ if (typeof module === "object" && module.exports) module.exports = motor;
                               format(low + k * step, decimals)));
     }
     chart.append(svgElement("text", {x: left + span / 2, y: plotBottom + 32, "text-anchor": "middle"},
-                            unit.label));
+                            "€/t"));
     rows.forEach((row, i) => {
       const y = top + rowHeight * (i + 0.5);
       const look = {stroke: row.colour, "stroke-width": 1.2};
@@ -1369,92 +1670,49 @@ if (typeof module === "object" && module.exports) module.exports = motor;
     return chart;
   }
 
-  function rangeTable(unhedged, covered, unit) {
-    const table = element("table");
+  /* The table of ``table``, the ranges of a panel as lectura.js writes them:
+     a head with an empty cell over the units, and a block of rows for each
+     range, opened by a row with its title. */
+  function rangeTable(table) {
+    const node = element("table", null, {class: "rango"});
     const head = element("tr");
-    head.append(element("th", `En ${unit.label}`, {scope: "col"}),
-                element("th", "Sin cubrir", {scope: "col"}));
-    if (covered) head.append(element("th", `Cubriendo el ${percent(covered.b_efectivo)}`, {scope: "col"}));
-    const body = element("tbody");
-    for (const [label, low, high] of [["8 de cada 10 veces, entre", "10", "90"],
-                                      ["9 de cada 10 veces, entre", "5", "95"]]) {
-      const row = element("tr");
-      row.append(element("th", label, {scope: "row"}));
-      for (const shown of [unhedged, covered].filter(Boolean)) {
-        row.append(element("td", `${format(shown.coste_eur_t[low] * unit.factor)} y `
-                                 + `${format(shown.coste_eur_t[high] * unit.factor)}`));
-      }
-      body.append(row);
-    }
+    head.append(element("td"), ...table.cabecera.map((title) => element("th", title, {scope: "col"})));
     const thead = element("thead");
     thead.append(head);
-    table.append(thead, body);
-    return table;
+    node.append(thead);
+    for (const block of table.bloques) {
+      const body = element("tbody");
+      const title = element("tr", null, {class: "bloque"});
+      title.append(element("th", block.titulo, {scope: "rowgroup",
+                                                colspan: table.cabecera.length + 1}));
+      body.append(title);
+      for (const [unit, ...cells] of block.filas) {
+        const row = element("tr");
+        row.append(element("th", unit, {scope: "row"}), ...cells.map((cell) => element("td", cell)));
+        body.append(row);
+      }
+      node.append(body);
+    }
+    return node;
   }
 
-  function panel(instrument, campaign, month, prices, unhedged, covered, unit, width) {
-    const entry = parameters.instrumentos[instrument];
-    const own = entry.campanas[campaign];
-    const meanBasis = entry.base_media_mes[String(month)];
-    const [S, F] = prices;
-    const centre = unhedged.centro_eur_t;
+  function panel(instrument, shown, width) {
+    const texts = shown.textos;
     const section = element("section", null, {class: "panel"});
-    const opened = campaign === ANY_WEEK ? "cualquier semana" : `en las semanas ${weeksOf(campaign)}`;
-    section.append(
-      element("h4", campaign === ANY_WEEK ? "Con las coberturas de cualquier semana"
-                                          : `Con las coberturas de la compra de ${SEASONS[campaign]}`),
-      element("p", `${format(own.n)} coberturas de ${HORIZON} semanas abiertas ${opened}, de `
-                   + `${monthYear(own.primera_apertura)} a ${monthYear(own.ultima_apertura)}, `
-                   + "una por semana de apertura (se solapan).", {class: "muestra"}),
-      element("p", `Centro: ${format(centre * unit.factor, unit.decimals)} ${unit.label}`
-                   + (covered ? ", el mismo sin cubrir y cubriendo." : "."), {class: "centro"}),
-      element("p", "Sale del pienso de hoy más a, más g por lo que la base de hoy se aparta de su "
-                   + `media de ${MONTHS[month - 1]}: ${format(S, 1)} ${term(own.a, 3)} `
-                   + `${term(own.g, 3)} × (${format(S - F, 1)} − ${format(meanBasis, 1)}) = `
-                   + `${format(centre, 1)} €/t.`, {class: "detalle"}),
-      rangeTable(unhedged, covered, unit));
-    const rows = [{label: "Sin cubrir", ...UNHEDGED, cost: unhedged.coste_eur_t}];
-    if (covered) rows.push({label: "Cubriendo", ...SERIES[instrument], cost: covered.coste_eur_t});
-    const scaled = rows.map((row) => ({...row, cost: Object.fromEntries(
-      Object.entries(row.cost).map(([p, cost]) => [p, cost * unit.factor]))}));
-    section.append(rangeChart(scaled, centre * unit.factor, unit, width),
-                   element("p", "Cajas, 8 de cada 10 veces; bigotes, 9 de cada 10; línea "
-                                + "discontinua, el centro.", {class: "pie"}));
-    if (campaign !== ANY_WEEK) {
-      section.append(element("p", "Fuera de muestra, en las coberturas abiertas desde 2024, los "
-                                  + "rangos de campaña se quedaron cortos más a menudo que los de "
-                                  + "cualquier semana: léelos juntos.", {class: "detalle"}));
+    section.append(element("h4", texts.titulo), element("p", texts.muestra, {class: "muestra"}),
+                   element("p", texts.centro, {class: "centro"}),
+                   element("p", texts.detalle, {class: "detalle"}),
+                   rangeTable(texts.tabla), element("p", texts.tabla.llamada, {class: "llamada"}));
+    const rows = [{label: "Sin cubrir", ...UNHEDGED, cost: shown.sin_cubrir.coste_eur_t}];
+    if (shown.cubriendo) {
+      rows.push({label: "Cubriendo", ...SERIES[instrument], cost: shown.cubriendo.coste_eur_t});
+    }
+    section.append(rangeChart(rows, shown.sin_cubrir.centro_eur_t, width),
+                   element("p", texts.pie, {class: "pie"}));
+    if (texts.fuera_de_muestra) {
+      section.append(element("p", texts.fuera_de_muestra, {class: "detalle"}));
     }
     return section;
-  }
-
-  function summary(opened, tonnes, b, lot, contracts, held, hedged) {
-    const purchase = `Compras ${format(tonnes, 1)} t de pienso la semana del `
-                     + `${longDate(opened.semana_compra)}.`;
-    if (b === 0) return `${purchase} No cubres nada, así que solo sale el rango sin cubrir.`;
-    if (!hedged) return purchase;
-    return `${purchase} Cubrir el ${percent(b)} son ${format(b * tonnes, 1)} t, que en contratos `
-           + `enteros de ${format(lot)} t ${contracts === 1 ? "es uno" : `son ${contracts}`} `
-           + `(${format(contracts * lot)} t): cubres el ${percent(held)} de la compra.`;
-  }
-
-  function warnings(tonnes, b, lot, contracts, held) {
-    if (b > 0 && contracts === 0) {
-      return [`Cubrir el ${percent(b)} de ${format(tonnes, 1)} t son ${format(b * tonnes, 1)} t, `
-              + `menos de medio contrato de ${format(lot)} t, así que en contratos enteros no cubres `
-              + "nada: solo sale el rango sin cubrir."];
-    }
-    if (held > HIGHEST_RATIO) {
-      return [`En contratos enteros cubrirías el ${percent(held)} de la compra, más del `
-              + `${percent(HIGHEST_RATIO)} que llega a medir la calculadora, así que solo sale el `
-              + "rango sin cubrir."];
-    }
-    if (held > 1) {
-      return [`Con ${contracts} contrato${contracts === 1 ? "" : "s"} cubres el ${percent(held)}: `
-              + "más toneladas de futuros que de pienso, y lo que sobra no cubre nada, gana o "
-              + "pierde con el futuro."];
-    }
-    return [];
   }
 
   function showOpening(instrument, opened) {
@@ -1510,9 +1768,9 @@ if (typeof module === "object" && module.exports) module.exports = motor;
     const herd = cows > 0 && kilos > 0;
     byId("vacas").setAttribute("aria-invalid", String(!(cows > 0)));
     byId("kilos").setAttribute("aria-invalid", String(!(kilos > 0)));
-    const tonnes = herd ? cows * kilos / (1000 * PURCHASES_PER_YEAR) : null;
     byId("compra-ayuda").textContent = herd
-      ? `Cada compra, una de las dos del año: ${format(tonnes, 1)} t de pienso.`
+      ? `Cada compra, una de las dos del año: ${format(lectura.purchaseTonnes(cows, kilos), 1)} t `
+        + "de pienso."
       : "Escribe el número de vacas y los kilos por vaca y año, mayores que cero.";
     byId("compra-ayuda").classList.toggle("error", !herd);
 
@@ -1525,30 +1783,19 @@ if (typeof module === "object" && module.exports) module.exports = motor;
     byId("resultados-vacio").textContent = missing ?? "";
     byId("resultados-vacio").hidden = missing === null;
     byId("resultados-contenido").hidden = missing !== null;
-    if (missing === null) showResults(instrument, opened, tonnes, kilos, b, [S, F]);
+    if (missing === null) showResults(instrument, opened, [S, F], cows, kilos, b);
   }
 
-  function showResults(instrument, opened, tonnes, kilos, b, prices) {
-    const lot = parameters.instrumentos[instrument].lote_t;
-    const [contracts, held] = motor.heldRatio(tonnes, b, lot);
-    const hedged = contracts > 0 && held <= HIGHEST_RATIO;
-    byId("resumen").textContent = summary(opened, tonnes, b, lot, contracts, held, hedged);
-    byId("avisos").replaceChildren(...warnings(tonnes, b, lot, contracts, held)
-      .map((text) => element("li", text)));
-    const perCow = document.querySelector('input[name="unidad"]:checked').value === "vaca";
-    const unit = perCow ? {factor: kilos / 1000, label: "€ por vaca y año", decimals: 0}
-                        : {factor: 1, label: "€/t", decimals: 1};
+  function showResults(instrument, opened, prices, cows, kilos, b) {
+    const shown = lectura.results(parameters, instrument, opened, prices, cows, kilos, b);
+    byId("resumen").textContent = shown.linea;
+    byId("lectura").textContent = shown.lectura;
+    byId("avisos").replaceChildren(...shown.avisos.map((text) => element("li", text)));
     const panels = byId("paneles");
     // Emptied first, so that the charts take the width of the column alone.
     panels.replaceChildren();
     const width = Math.max(280, Math.min(640, panels.clientWidth));
-    const campaigns = opened.campana === ANY_WEEK ? [ANY_WEEK] : [opened.campana, ANY_WEEK];
-    for (const campaign of campaigns) {
-      const unhedged = motor.estimate(parameters, instrument, campaign, ...prices, opened.mes, 0);
-      const covered = hedged
-        ? motor.estimate(parameters, instrument, campaign, ...prices, opened.mes, b, tonnes) : null;
-      panels.append(panel(instrument, campaign, opened.mes, prices, unhedged, covered, unit, width));
-    }
+    panels.append(...shown.paneles.map((each) => panel(instrument, each, width)));
   }
 
   /* The parameters behind the page, for whoever wants to check them against
@@ -1638,7 +1885,7 @@ if (typeof module === "object" && module.exports) module.exports = motor;
   }
 
   byId("apertura").value = today();
-  for (const field of document.querySelectorAll("#entradas input, #resultados input")) {
+  for (const field of document.querySelectorAll("#entradas input")) {
     field.addEventListener("input", update);
     field.addEventListener("change", update);
   }
@@ -1659,7 +1906,7 @@ if (typeof module === "object" && module.exports) module.exports = motor;
 })();
 
 </script>
-<p class="calculadora-version">Calculadora generada desde el commit <code>748d5d5</code> de quant-campo, del 17 de diciembre de 2026.</p>
+<p class="calculadora-version">Calculadora generada desde el commit <code>a2ecb4b</code> de quant-campo, del 18 de diciembre de 2026.</p>
   <!-- calculadora: fin -->
 
   <h2>Datos, código y licencias</h2>
