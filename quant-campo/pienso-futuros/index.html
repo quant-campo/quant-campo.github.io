@@ -6,6 +6,13 @@
 <title>¿Compensa cubrir el pienso del vacuno de carne con futuros?</title>
 <meta name="description" content="Nota de la serie Quant y campo, n.º 1. Roberto Cepeda Rocandio, enero de 2027.">
 <meta name="robots" content="noindex">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="¿Compensa cubrir el pienso del vacuno de carne con futuros?">
+<meta property="og:description" content="Con datos públicos de 2016 a 2026: cubrir tres cuartos de cada compra con trigo de Euronext quitó algo más de la mitad de la incertidumbre del coste, sin abaratar el pienso. Nota, código y calculadora.">
+<meta property="og:url" content="https://quant-campo.github.io/quant-campo/pienso-futuros/">
+<meta property="og:image" content="https://quant-campo.github.io/quant-campo/pienso-futuros/fig16_rangos.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../estilo.css">
 <link rel="stylesheet" href="calculadora.css">
@@ -17,7 +24,7 @@
   <p class="firma"><a href="../../">Roberto&nbsp;Cepeda&nbsp;Rocandio</a>&nbsp;· enero&nbsp;de&nbsp;2027&nbsp;· <a href="nota.pdf">PDF</a></p>
 
   <h2>En cuatro frases</h2>
-  <p>Una explotación de vacuno de carne extensivo compra pienso dos veces al año y no puede elegir el momento: las vacas comen en invierno al precio que haya y los terneros, si se ceban en casa, todo el año. Sobre el pienso español no cotiza ningún futuro, pero sobre sus ingredientes sí, así que la pregunta es si, entre 2016 y 2026, a una explotación de cien vacas le habría compensado comprar futuros de esos cereales seis meses antes de cada compra y venderlos el día de comprar. Cubrir tres cuartas partes de cada compra con el trigo de Euronext habría quitado el 78 % de la incertidumbre sobre lo que se iba a pagar respecto al precio del día de abrir la cobertura, sin abaratar el pienso y sin proteger del nivel de precios de un año a otro. Y el lote decide quién puede hacerlo: desde unas cien vacas si se ceban los terneros, desde unas 250 si solo se tienen vacas.</p>
+  <p>Una explotación de vacuno de carne extensivo compra pienso dos veces al año y no puede elegir el momento: las vacas comen en invierno al precio que haya y los terneros, si se ceban en casa, todo el año. Sobre el pienso español no cotiza ningún futuro, pero sobre sus ingredientes sí, así que la pregunta es si, entre 2016 y 2026, a una explotación de cien vacas le habría compensado comprar futuros de esos cereales seis meses antes de cada compra y venderlos el día de comprar. Cubrir tres cuartas partes de cada compra con el trigo de Euronext habría quitado algo más de la mitad de la incertidumbre sobre lo que se iba a pagar respecto al precio del día de abrir la cobertura (el 78 % de la varianza), sin abaratar el pienso y sin proteger del nivel de precios de un año a otro. Y el lote decide quién puede hacerlo: desde unas cien vacas si se ceban los terneros, desde unas 250 si solo se tienen vacas.</p>
 
   <h2>Lo que la cobertura cambia</h2>
   <figure><a href="fig16_rangos.png"><img src="fig16_rangos.png" width="2007" height="870" alt="Dos gráficos de distribución empírica del coste de la campaña respecto a su centro, en euros por tonelada, para compras de otoño y de primavera; la curva sin cobertura es mucho más ancha y con cola derecha larga en primavera, la curva cubierta con trigo de Euronext al 75 % es estrecha y simétrica."></a><figcaption>Coste de la campaña menos su centro, sin cobertura y con trigo de Euronext (EBM) a <i>b</i> = 0,75, esto es, cubriendo tres cuartas partes de la compra. A la izquierda, compras de otoño; a la derecha, de primavera.</figcaption></figure>
@@ -2076,7 +2083,7 @@ if (typeof module === "object" && module.exports) module.exports = lectura;
   <p>Todo se calcula con datos públicos sobre una explotación tipo, no sobre ninguna real: el precio semanal del pienso de cebo de terneros del Ministerio de Agricultura y las liquidaciones de los futuros de maíz y harina de soja del CME y de maíz y trigo de Euronext. El repositorio (disponible en enero de 2027) lleva el código (MIT), las series del Ministerio y del BCE, las tablas derivadas y los parámetros de la calculadora (CC BY 4.0), y un comando que reconstruye todas las tablas y figuras de la nota; las series de mercado no se redistribuyen por sus licencias, y el apéndice A de la nota dice cómo obtenerlas. La nota se publica con licencia CC BY 4.0.</p>
 
   <h2>Cómo citar</h2>
-  <p>Cepeda Rocandio, R. (2027). Is it worth hedging cattle feed with futures? Zenodo. DOI disponible en enero de 2027.</p>
+  <p>Cepeda Rocandio, R. (2026). Cross-hedging Spanish compound cattle feed with grain futures: effectiveness, cost and lot size, 2016–2026. Is it worth hedging cattle feed with futures? Version 1.0, 17 December 2026. Universidad de Oviedo. Zenodo. DOI disponible en enero de 2027.</p>
   <p>Es la nota n.º 1 de la serie Quant y campo. Una versión corta en español está en evaluación en el XVI Congreso de Economía Agroalimentaria (AEEA, Valencia, junio de 2027).</p>
 
   <h2>Qué viene después</h2>
