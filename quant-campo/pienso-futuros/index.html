@@ -9,7 +9,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../estilo.css">
 <link rel="stylesheet" href="calculadora.css">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
 </head>
 <body>
 <main>
@@ -32,7 +32,7 @@
   <p>Un contrato de Euronext son 50 toneladas. Una explotación que ceba sus terneros obtiene el efecto completo desde unas cien vacas; una que solo tiene vacas, desde unas 250; por debajo, la posición se redondea a nada. Con los contratos de Chicago esas cifras se doblan o más. Tres cosas más que conviene saber antes de pensarlo: el futuro que hay que comprar es el que siga cotizando el día de la compra del pienso, no el más cercano que muestra la pantalla; conviene Euronext antes que Chicago, y no por el dólar, que es mejor no cubrir porque el pienso español ya lo lleva dentro; y la harina de soja, que es lo primero que a uno se le ocurre, no cubre el pienso.</p>
 
   <h2 id="calculadora">La calculadora</h2>
-  <p>Se introducen el precio del pienso y el futuro de hoy, que se leen en la página del Ministerio y en la de Euronext, y devuelve el rango de coste a seis meses con y sin cobertura y para cada ratio. No guarda ningún precio ni ningún dato; todo se calcula en el navegador. La advertencia que la abre dice lo mismo que aquí: es un análisis de lo que pasó con precios publicados, hecho por un estudiante de matemáticas, y no un consejo para ninguna explotación.</p>
+  <p>El precio del pienso viene puesto, el de la última semana que ha publicado el Ministerio, y el futuro de hoy se lee en la página de Euronext que enlaza la calculadora. Devuelve el rango de coste a seis meses con y sin cobertura, en euros por tonelada, por vaca y año y de toda la compra, con los contratos que salen y una frase que lo lee en palabras. No guarda nada de lo que se escribe; todo se calcula en el navegador. La advertencia que la abre dice lo mismo que aquí: es un análisis de lo que pasó con precios publicados, hecho por un estudiante de matemáticas, y no un consejo para ninguna explotación.</p>
   <!-- calculadora: inicio, lo escribe copiar_a_la_web.py de quant-campo; no se edita a mano -->
 <!-- The calculator of the note "Is it worth hedging cattle feed with futures?",
      of the series Quant y campo, as a section that goes into a page: written
@@ -44,7 +44,7 @@
   <p>Esta calculadora resume lo que pasó con coberturas de 26 semanas entre 2018 y 2026 con los futuros de Euronext, según la nota "¿Compensa cubrir el pienso con futuros?". No es una recomendación ni un asesoramiento financiero: no sabe nada de tu explotación, de tu banco ni de tu fiscalidad, y los próximos años no tienen por qué parecerse a esos.</p>
   <p>Los rangos son los de esos años, y fuera de muestra algunos se quedaron cortos, sobre todo los de una campaña con cobertura, así que conviene leerlos junto a los de cualquier semana. En esos años cubrir no abarató el pienso: redujo cuánto varía su coste, no lo que cuesta de media.</p>
   <p>Cubrir con futuros exige una cuenta con un intermediario, garantías y liquidaciones diarias que hay que poder pagar aunque luego se recuperen, y contratos enteros de 50 t.</p>
-  <p>Los precios los escribes tú, y no se guardan ni se envían a ningún sitio: todo se calcula en tu navegador. Los parámetros salen de datos públicos del MAPA y del BCE y de estadísticos calculados con datos de CME (Databento) y Euronext, con datos hasta la semana del 23 de noviembre de 2026.</p>
+  <p>El precio del pienso viene puesto, el de la última semana publicada por el MAPA, y lo puedes cambiar; el del futuro lo escribes tú. Nada de lo que escribes se guarda ni se envía a ningún sitio: todo se calcula en tu navegador. Los parámetros salen de datos públicos del MAPA y del BCE y de estadísticos calculados con datos de CME (Databento) y Euronext, con datos hasta la semana del 23 de noviembre de 2026.</p>
   <p class="acciones"><button type="button" id="entendido">Entendido</button></p>
 </div>
 
@@ -95,7 +95,7 @@
     <div class="campo">
       <label for="pienso">Precio del pienso de cebo de terneros, en €/t</label>
       <input type="text" inputmode="decimal" id="pienso" autocomplete="off">
-      <p class="ayuda">El de la semana, en la <a href="https://www.mapa.gob.es/dam/mapa/contenido/ganaderia/temas/alimentacion-animal/precios/historico-precios.pdf" target="_blank" rel="noopener noreferrer">estimación semanal de precios de piensos del MAPA</a> (tabla de cebo de terneros). Sale con una semana de retraso: si la de esta semana aún no está, usa la última.</p>
+      <p class="ayuda" id="pienso-ayuda">El de la semana, en la <a href="https://www.mapa.gob.es/dam/mapa/contenido/ganaderia/temas/alimentacion-animal/precios/historico-precios.pdf" target="_blank" rel="noopener noreferrer">estimación semanal de precios de piensos del MAPA</a> (tabla de cebo de terneros). Sale con una semana de retraso: si la de esta semana aún no está, usa la última.</p>
       <p class="ayuda error" id="pienso-error" hidden></p>
     </div>
 
@@ -1241,6 +1241,11 @@ if (typeof module === "object" && module.exports) module.exports = motor;
    between thousands from four figures on, tonnes with one decimal,
    percentages to the unit and the euros of a purchase to the hundred, since
    a range of past years says nothing finer than that.
+
+   It also writes what the inputs say of their sources: the help of the feed
+   price that the page puts from pienso_mapa.json, and the address of the
+   page of a contract on Euronext, where the user reads the future, which is
+   never fetched.
 */
 "use strict";
 
@@ -1258,6 +1263,16 @@ const lectura = ((motor) => {
   // says what a cost per cow and year is.
   const UNITS = [["€/t", "eur_t"], ["€ por vaca y año*", "eur_vaca_ano"],
                  ["€ la compra", "eur_compra"]];
+  // The days the week of the feed price may be old before the help says so,
+  // those of MAX_AGE["mapa"] in analisis/actualizar_semanal.py: MAPA publishes
+  // a week during the next one, so its last week is 14 to 18 days old until
+  // the next one comes out.
+  const FEED_MAX_AGE = 20;
+  // Where a feed price the page puts has to come from.
+  const MAPA = "https://www.mapa.gob.es/";
+  // The futures of the page on Euronext, each with a page per contract.
+  const EURONEXT = "https://live.euronext.com/en/product/commodities-futures";
+  const DAY = 86400000;
 
   /* ``x`` as a Spanish page writes it: decimal comma, a point between
      thousands from four figures on, as the note does (1.414 kg), and the
@@ -1286,6 +1301,97 @@ const lectura = ((motor) => {
   function monthYear(day) {
     const [year, month] = day.split("-").map(Number);
     return `${MONTHS[month - 1]} de ${year}`;
+  }
+
+  /* The milliseconds of ``text`` at midnight UTC, or NaN unless it reads
+     YYYY-MM-DD and names a day of the calendar. */
+  function dayTime(text) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+    if (!match) return NaN;
+    const [year, month, date] = match.slice(1).map(Number);
+    const time = Date.UTC(year, month - 1, date);
+    const back = new Date(time);
+    return back.getUTCMonth() === month - 1 && back.getUTCDate() === date ? time : NaN;
+  }
+
+  /* The day, YYYY-MM-DD, where the page is read, of ``moment``, a time with
+     its offset as the weekly update writes it (2026-12-05T11:58:49+00:00),
+     or ``moment`` itself when it is a day. "" for anything else. The update
+     writes the time in UTC, so a download just after midnight in Spain would
+     otherwise be dated the day before. */
+  function localDay(moment) {
+    if (!/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/.test(moment)) {
+      return "";
+    }
+    // Its day first, since Date.parse takes 2026-02-30T10:00Z for 2 March.
+    const time = Number.isNaN(dayTime(moment.slice(0, 10))) ? NaN : Date.parse(moment);
+    if (Number.isNaN(time)) return "";
+    if (moment.length === 10) return moment;
+    const local = new Date(time);
+    return [local.getFullYear(), local.getMonth() + 1, local.getDate()]
+      .map((part, i) => String(part).padStart(i === 0 ? 4 : 2, "0")).join("-");
+  }
+
+  /* The address of the page of the contract ``contract`` of ``instrument``
+     on Euronext, with its settlement price of each day. ``contract`` reads
+     YYYY-MM, as motor.survivingContract writes it, and the address follows
+     the links of the page of each product, checked on 2026-12-17 with EBM
+     and with EMA. */
+  function euronextPage(instrument, contract) {
+    if (!GRAINS[instrument]) {
+      throw new Error(`the page links the contracts of ${Object.keys(GRAINS).join(" and ")}, got `
+                      + instrument);
+    }
+    const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(contract);
+    if (!match) throw new Error(`a contract must read YYYY-MM, got ${JSON.stringify(contract)}`);
+    const [, year, month] = match;
+    return `${EURONEXT}/${instrument}-DPAR/instrument?Class_symbol=${instrument}`
+           + `&Class_exchange=DPAR&fOrO=F&md=01-${month}-${year}`;
+  }
+
+  /* What the page puts in the field of the feed from ``feed``, the
+     pienso_mapa.json that the weekly update leaves next to it, read on
+     ``today`` (YYYY-MM-DD): the price as the field writes it, and its help in
+     three parts, the text before the link to the source, the words of the
+     link and the text after it, with the address of the link apart. A week
+     more than FEED_MAX_AGE days old is said in the help, since MAPA may
+     have published a newer one that the weekly update has not taken yet.
+     Throws, saying why, for a file the page cannot trust: a week that is
+     not a day, a price that is not a positive number, a source that is not
+     MAPA or a download that is not dated. */
+  function feedNote(feed, today) {
+    if (feed === null || typeof feed !== "object" || Array.isArray(feed)) {
+      throw new Error(`the feed price must be a JSON object, got ${JSON.stringify(feed)}`);
+    }
+    const {semana: week, valor: price, url: source, descargado: downloaded} = feed;
+    if (Number.isNaN(dayTime(week))) {
+      throw new Error(`the week of the feed price must read YYYY-MM-DD, got ${JSON.stringify(week)}`);
+    }
+    if (typeof price !== "number" || !Number.isFinite(price) || !(price > 0)) {
+      throw new Error(`the feed price must be a positive number, got ${JSON.stringify(price)}`);
+    }
+    if (typeof source !== "string" || !source.startsWith(MAPA)) {
+      throw new Error(`the feed price must come from ${MAPA}, got ${JSON.stringify(source)}`);
+    }
+    const downloadedOn = typeof downloaded === "string" ? localDay(downloaded) : "";
+    if (Number.isNaN(dayTime(downloadedOn))) {
+      throw new Error("the download of the feed price must be its day or its time, as "
+                      + `2026-12-05T11:58:49+00:00, got ${JSON.stringify(downloaded)}`);
+    }
+    const age = (dayTime(today) - dayTime(week)) / DAY;
+    if (Number.isNaN(age)) throw new Error(`today must read YYYY-MM-DD, got ${JSON.stringify(today)}`);
+    // The decimals the price has, as MAPA publishes it, up to its two.
+    const decimals = [0, 1, 2].find((d) => Number(price.toFixed(d)) === price) ?? 2;
+    const shown = format(price, decimals);
+    let after = ` (tabla de cebo de terneros), descargado el ${longDate(downloadedOn)}. Puedes `
+                + "cambiarlo.";
+    if (age > FEED_MAX_AGE) {
+      after += ` Es de hace ${Math.floor(age / 7)} semanas: mira si el MAPA ya tiene uno más `
+               + "reciente.";
+    }
+    return {campo: shown, antes: `Puesto: ${shown} €/t, el de la semana del ${longDate(week)} en la `,
+            enlace: "estimación semanal de precios de piensos del MAPA", url: source,
+            despues: after};
   }
 
   function weeksOf(parameters, campaign) {
@@ -1551,8 +1657,8 @@ const lectura = ((motor) => {
               ...panel, textos: panelTexts(parameters, purchase, panel)}))};
   }
 
-  return {MONTHS, SEASONS, format, percent, longDate, monthYear, weeksOf, purchaseTonnes,
-          lotSplit, units, roundToHundred, figures, results};
+  return {MONTHS, SEASONS, format, percent, longDate, monthYear, weeksOf, euronextPage, feedNote,
+          purchaseTonnes, lotSplit, units, roundToHundred, figures, results};
 })(typeof module === "object" && module.exports ? require("./motor.js") : motor);
 
 if (typeof module === "object" && module.exports) module.exports = lectura;
@@ -1566,7 +1672,14 @@ if (typeof module === "object" && module.exports) module.exports = lectura;
    from the estimates and every sentence they show come from lectura.js, so
    that this file does no sum on what the engine returns, and only draws the
    chart in €/t. Nothing typed leaves the page, and nothing is kept once it
-   is closed. */
+   is closed.
+
+   The page asks for one file, pienso_mapa.json next to it, the feed price
+   of the last week MAPA has published, which the weekly update of the
+   repository writes and pushes: it puts that price in its field, with its
+   week and its source in the help, so that the user can change it. The
+   future has no value until the user types it, and the page reads no price
+   of Euronext: it only links the page of the contract to look up. */
 "use strict";
 
 (() => {
@@ -1599,6 +1712,12 @@ if (typeof module === "object" && module.exports) module.exports = lectura;
     if (text !== null && text !== undefined) node.textContent = text;
     for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
     return node;
+  }
+
+  /* A link that opens in a new tab, so that the page keeps what was typed,
+     and sends no referrer. */
+  function link(text, href) {
+    return element("a", text, {href, target: "_blank", rel: "noopener noreferrer"});
   }
 
   function svgElement(tag, attributes, text) {
@@ -1715,11 +1834,39 @@ if (typeof module === "object" && module.exports) module.exports = lectura;
     return section;
   }
 
+  /* The help of the future, which names its contract and links its page on
+     Euronext. Written again only when the contract changes, so that a
+     redraw does not take the focus from the link. A day whose year is still
+     being typed can give a contract whose year is not of four digits (0202
+     gives 202), which has no page, and then the help stays empty. */
+  function showFuture(instrument, contract) {
+    const help = byId("futuro-ayuda");
+    let page = null;
+    try {
+      page = contract === null ? null : lectura.euronextPage(instrument, contract);
+    } catch {
+      page = null;
+    }
+    const shown = page === null ? "" : `${instrument} ${contract}`;
+    if (help.dataset.contrato === shown) return;
+    help.dataset.contrato = shown;
+    if (page === null) {
+      help.replaceChildren();
+      return;
+    }
+    help.replaceChildren(
+      `El del contrato ${instrument} de ${monthYear(contract)} (${NAMES[instrument]}) el día en `
+      + "que abres la cobertura: su liquidación del día (Settlement Price) en ",
+      link("su página de Euronext", page),
+      ", o la última si aún no ha salido. Es el primero que seguirá cotizando la semana en que "
+      + "compres el pienso, no el más cercano que enseña la pantalla.");
+  }
+
   function showOpening(instrument, opened) {
     if (opened === null) {
       byId("apertura-ayuda").textContent = "Elige el día en que abres la cobertura.";
       byId("campana-ayuda").textContent = "";
-      byId("futuro-ayuda").textContent = "";
+      showFuture(instrument, null);
       return;
     }
     byId("apertura-ayuda").textContent = `Semana ISO ${opened.semana_iso}, la del lunes `
@@ -1731,10 +1878,7 @@ if (typeof module === "object" && module.exports) module.exports = lectura;
         + "las coberturas de cualquier semana."
       : `Es una apertura de la campaña de la compra de ${SEASONS[opened.campana]} (semanas `
         + `${weeksOf(opened.campana)}): verás sus rangos junto a los de cualquier semana.`;
-    const contract = motor.survivingContract(instrument, opened.semana, HORIZON);
-    byId("futuro-ayuda").textContent = `El del contrato ${instrument} de ${monthYear(contract)} `
-      + `(${NAMES[instrument]}) el día en que abres la cobertura: es el primero que seguirá `
-      + "cotizando la semana en que compres el pienso, no el más cercano que enseña la pantalla.";
+    showFuture(instrument, motor.survivingContract(instrument, opened.semana, HORIZON));
   }
 
   /* The price typed in the field ``id``, or null. An empty field is not an
@@ -1884,6 +2028,24 @@ if (typeof module === "object" && module.exports) module.exports = lectura;
     return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   }
 
+  /* The feed price of pienso_mapa.json, put in its field unless the user
+     has typed one already, with its week and its source in the help. A file
+     that does not come, or that lectura.feedNote does not trust, leaves the
+     field empty and the help as it was. Only the request and the reading of
+     the file may fail quietly, so that a mistake of the page still shows. */
+  function putFeedPrice() {
+    fetch("pienso_mapa.json", {cache: "no-cache"})
+      .then((response) => (response.ok ? response.json() : null))
+      .then((feed) => (feed === null ? null : lectura.feedNote(feed, today())))
+      .catch(() => null)
+      .then((note) => {
+        if (note === null || byId("pienso").value.trim() !== "") return;
+        byId("pienso").value = note.campo;
+        byId("pienso-ayuda").replaceChildren(note.antes, link(note.enlace, note.url), note.despues);
+        update();
+      });
+  }
+
   byId("apertura").value = today();
   for (const field of document.querySelectorAll("#entradas input")) {
     field.addEventListener("input", update);
@@ -1903,10 +2065,11 @@ if (typeof module === "object" && module.exports) module.exports = lectura;
   parameterTables();
   setUpWarning();
   update();
+  putFeedPrice();
 })();
 
 </script>
-<p class="calculadora-version">Calculadora generada desde el commit <code>a2ecb4b</code> de quant-campo, del 18 de diciembre de 2026.</p>
+<p class="calculadora-version">Calculadora generada desde el commit <code>f0e0482</code> de quant-campo, del 18 de diciembre de 2026.</p>
   <!-- calculadora: fin -->
 
   <h2>Datos, código y licencias</h2>
